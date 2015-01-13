@@ -70,3 +70,15 @@ TEST: testMatchingBuckets: Exclusive Match, Same Size Buckets
 | 10000 | 10000.00 | 0.00 | 10000.00 | 10000.00 | Bucket Size First Filter |
 | 10000 | 10000.00 | 0.00 | 10000.00 | 10000.00 | Bucket Size Second Filter |
 | 10000 | 3.00 | 0.00 | 3.00 | 3.00 | Level Used |
+
+
+TEST: testMatchingBuckets: Exclusive Match, Vary Bucket Size
+
+| Total | Av | SD | Min | Max | Desc |
+| --- | --- | --- | --- | --- | --- |
+| 10000 | 272.73 | 199.43 | 5.00 | 785.00 | Common bits in filters |
+| 10000 | 248.47 | 162.37 | 1.00 | 852.00 | Exclusive bits in first filter |
+| 10000 | 249.05 | 163.53 | 4.00 | 867.00 | Exclusive bits in second filter |
+| 10000 | 5065.00 | 2914.02 | 33.00 | 10063.00 | Bucket Size First Filter |
+| 10000 | 5040.75 | 2887.72 | 34.00 | 10060.00 | Bucket Size Second Filter |
+| 10000 | 2.29 | 0.54 | 1.00 | 3.00 | Level Used |
