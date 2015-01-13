@@ -87,6 +87,11 @@ The following graph plots the number of common bits for a pair of exclusive buck
 
 ![FIgure A](https://cloud.githubusercontent.com/assets/2162345/5721841/8dd1809a-9b36-11e4-874b-0f9f4953fda8.png)
 
+Following is the same sort of data, but with buckets sizes of 100, 500, 1000, 5000, and 10000 (corresponding to the clusters left to right).
+
+![Figure C](https://cloud.githubusercontent.com/assets/2162345/5722301/5b8e9708-9b3b-11e4-8ea7-61b458357093.png)
+
+
 The following graph plots the number of common bits (X axis) against the total number of users (Y axis).  The three stripes correspond to level 1 (all users sampled), level 2 (1/4 users sampled), and level 3 (1/8 users sampled).
 
 ![Figure B](https://cloud.githubusercontent.com/assets/2162345/5722148/156c26f6-9b3a-11e4-901d-df99e761e319.png)
