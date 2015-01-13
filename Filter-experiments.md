@@ -84,4 +84,4 @@ TEST: testMatchingBuckets: Exclusive Match, Vary Bucket Size
 | 10000 | 2.29 | 0.54 | 1.00 | 3.00 | Level Used |
 
 
-![FIgure A](https://cloud.githubusercontent.com/assets/2162345/5721740/5ffedb28-9b35-11e4-922f-0f91e843df77.PNG)
+![FIgure A](https://cloud.githubusercontent.com/assets/2162345/5721841/8dd1809a-9b36-11e4-874b-0f9f4953fda8.png)
