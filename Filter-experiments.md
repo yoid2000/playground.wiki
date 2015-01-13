@@ -86,3 +86,7 @@ TEST: testMatchingBuckets: Exclusive Match, Vary Bucket Size
 The following graph plots the number of common bits for a pair of exclusive buckets (X axis) against the number of exclusive bits for one of the buckets (the total number of exclusive bits would be roughly double).  What is happening is that, as the number of users grows (from only 32), the number of exclusive bits grows.  The growth slows, however, because more and more bits are common just by random probability.  As this probability continues to grow with more bits, the number of exclusive bits starts to shrink.  Note that the variance isn't very big, which is good.
 
 ![FIgure A](https://cloud.githubusercontent.com/assets/2162345/5721841/8dd1809a-9b36-11e4-874b-0f9f4953fda8.png)
+
+The following graph plots the number of common bits (X axis) against the total number of users (Y axis).  The three stripes correspond to level 1 (all users sampled), level 2 (1/4 users sampled), and level 3 (1/8 users sampled).
+
+![Figure B](https://cloud.githubusercontent.com/assets/2162345/5722148/156c26f6-9b3a-11e4-901d-df99e761e319.png)
