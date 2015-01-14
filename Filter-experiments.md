@@ -95,3 +95,11 @@ Following is the same sort of data, but with buckets sizes of 100, 500, 1000, 50
 The following graph plots the number of common bits (X axis) against the total number of users (Y axis).  The three stripes correspond to level 1 (all users sampled), level 2 (1/4 users sampled), and level 3 (1/8 users sampled).
 
 ![Figure B](https://cloud.githubusercontent.com/assets/2162345/5722148/156c26f6-9b3a-11e4-901d-df99e761e319.png)
+
+***
+
+### Runs where there is partial overlap.
+
+In the following figure, we show the previous data for zero overlap (but with 1000 instead of 10000 samples), along with the data for 1/2 overlap.  The good news is that they are quite distinct (they had better damned well be!).  The bad, I supposed, is that on the right they start to overlap, suggesting that we want fewer set bits.
+
+![FIGURE](https://cloud.githubusercontent.com/assets/2162345/5741410/3b0f816a-9c0b-11e4-9572-98880f040dfb.png)
