@@ -1,3 +1,10 @@
+
+### All pairs have the same size
+
+In the following figure, each pair of buckets have the same size (number of users).  We show both no overlap, and half overlap.  
+
+![figure](https://cloud.githubusercontent.com/assets/2162345/5743769/bf245484-9c1b-11e4-8cc5-15930e821224.png)
+
 ## Historical Experiments
 
 In the following experiments, the software picked the first possible matching level between the two buckets being compared.  This means that the largest number of bits possible was being selected.  This had the down side that often more bits than necessary were set in the filters, thus causing a lot of "false positive" matching bits.  This can be seen especially in the last graph, whereby non-overlapping buckets and half-overlapping buckets are indistinguishable.  After this data was gathered, the comparison routine was modified to look for levels where between 100 and 500 users were selected (but always greater than 32 if possible).
