@@ -19,8 +19,7 @@ In the following figure, each pair of buckets have the same size (number of user
 
 ![figure](https://cloud.githubusercontent.com/assets/2162345/5743769/bf245484-9c1b-11e4-8cc5-15930e821224.png)
 
-The following tables show the statistical data for varying bucket sizes.
-
+The following tables show the statistical data for varying bucket sizes.  Note that the standard deviations are relatively small.
 
 TEST: testMatchingBuckets: Exclusive Match, Same Size Buckets
 
