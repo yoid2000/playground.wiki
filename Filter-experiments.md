@@ -1,5 +1,18 @@
+### Pairs are exact match
 
-### All pairs have the same size
+The following data is where there is an exact match between buckets.  Note the absence of exclusive bits!
+
+TEST: testMatchingBuckets: Exact Match
+
+| Total | Av | SD | Min | Max | Desc |
+| --- | --- | --- | --- | --- | --- |
+| 1000 | 236.09 | 91.14 | 35.00 | 416.00 | Common bits in filters |
+| 1000 | 0.00 | 0.00 | 0.00 | 0.00 | Exclusive bits in first filter |
+| 1000 | 0.00 | 0.00 | 0.00 | 0.00 | Exclusive bits in second filter |
+| 1000 | 4935.00 | 2864.26 | 35.00 | 9999.00 | Bucket Size First Filter |
+| 1000 | 4935.00 | 2864.26 | 35.00 | 9999.00 | Bucket Size Second Filter |
+| 1000 | 2.93 | 0.74 | 1.00 | 4.00 | Level Used |
+### All pairs have the same size, no overlap
 
 In the following figure, each pair of buckets have the same size (number of users).  We show both no overlap, and half overlap.  
 
