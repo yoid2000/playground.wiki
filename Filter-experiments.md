@@ -76,6 +76,10 @@ TEST: testMatchingBuckets: Exclusive Match, Same Size Buckets
 | 1000 | 10000.00 | 0.00 | 10000.00 | 10000.00 | Bucket Size Second Filter |
 | 1000 | 4.00 | 0.00 | 4.00 | 4.00 | Level Used |
 
+The following figure is the bitmap for the above data:
+
+![figure](https://cloud.githubusercontent.com/assets/2162345/5744120/2e6cf36c-9c1e-11e4-9486-3d0bc03e8d7a.png)
+
 ## Historical Experiments
 
 In the following experiments, the software picked the first possible matching level between the two buckets being compared.  This means that the largest number of bits possible was being selected.  This had the down side that often more bits than necessary were set in the filters, thus causing a lot of "false positive" matching bits.  This can be seen especially in the last graph, whereby non-overlapping buckets and half-overlapping buckets are indistinguishable.  After this data was gathered, the comparison routine was modified to look for levels where between 100 and 500 users were selected (but always greater than 32 if possible).
