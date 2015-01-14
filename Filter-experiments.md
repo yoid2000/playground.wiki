@@ -1,3 +1,6 @@
+## Historical Experiments
+
+In the following experiments, the software picked the first possible matching level between the two buckets being compared.  This means that the largest number of bits possible was being selected.  This had the down side that often more bits than necessary were set in the filters, thus causing a lot of "false positive" matching bits.  This can be seen especially in the last graph, whereby non-overlapping buckets and half-overlapping buckets are indistinguishable.  After this data was gathered, the comparison routine was modified to look for levels where between 100 and 500 users were selected (but always greater than 32 if possible).
 
 ### A run whereby all pairs are identical:
 
