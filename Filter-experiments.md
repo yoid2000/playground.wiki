@@ -131,3 +131,50 @@ setLevelsBasedOnBucketSize(bucket *bp)
   // setting the levels
 }
 ```
+
+The reference code for building a single filter (one of the three) is as follows:
+
+```
+makeOneFilter(bucket *bp, int i)
+{
+  uint64_t mask_presets[MAX_LEVEL] = {
+    0,
+    0,
+    0xc000000000000000,
+    0xf000000000000000,
+    0xfc00000000000000,
+    0xff00000000000000,
+    0xffc0000000000000,
+    0xfff0000000000000,
+    0xfffc000000000000,
+    0xffff000000000000,
+    0xffffc00000000000,
+    0xfffff00000000000,
+    0xfffffc0000000000,
+    0xffffff0000000000,
+    0xffffffc000000000,
+    0xfffffff000000000,
+    0xfffffffc00000000,
+    0xffffffff00000000,
+    0xffffffffc0000000,
+    0xfffffffff0000000,
+    0xfffffffffc000000,
+    0xffffffffff000000,
+    0xffffffffffc00000,
+    0xffffffffff000000};
+  uint64_t mask;
+  int j, k;
+  uint64_t *lp;
+
+  mask = mask_presets[bp->filters[i].level];
+  k = 0;
+  lp = bp->list;
+  for (j = 0; j < bp->bsize; j++) {
+    if ((*lp & mask) == 0) {
+      setFilterBit(&(bp->filters[i]), (*lp & 0x3ff));
+    }
+    lp++;
+  }
+}
+```
+
