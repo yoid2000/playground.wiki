@@ -292,9 +292,41 @@ compareFilterPair(one_filter *of1, one_filter *of2, compare *c)
 
 We ran an experiment where we created 10M pairs of buckets, where the smaller bucket ranged in size from 1 user to 10K users, and the larger bucket was between 1X and 16X times larger than the smaller bucket.  For each pair, we varied the overlap between the two buckets between 0% and 100%.  All random numbers are uniform distributed.  
 
-Following is a scatterplot of the total number of set bits in the filter for the smaller bucket (the smaller filter) on the X axis, and the total number of bits where the bit position is set in both filters:
+For each pair, we measured a number of things:
+
+1.  The number of bits set in the filter of each bucket.
+1.  The number of "common bits", which means the number of bits set in both filters for each bit position (the bits that are set when the two filters are AND'd).
+1.  The number of bits that are 1 in one filter, and 0 in the other filter.
+1.  The number of bits that are zero in both filters for each bit position.
+
+Following is a scatterplot of the total number of set bits in the filter for the smaller bucket (the smaller filter) on the X axis, and the total number of bits where the bit position is set in both filters on the y axis, and the color is based on the amount of overlap (ground truth):
 
   ![](https://cloud.githubusercontent.com/assets/2162345/5900057/8a7900a2-a564-11e4-89e5-9c75c77ba6cc.jpg)
 
+This is a beautiful picture, because it shows that there is a strong correlation between the two measures (number of smaller-filter bits and number of common bits).  This correlation exists across different bucket sizes, and different amounts of overlap.  This means that we can use this method to get reasonable estimates on overlap given pretty much any two buckets (as long as within 16X size of each other).
+
+Further, we see that for complete overlap and zero overlap, we get clear signals.  (The X=Y diagonal is pure blue, and the bottom of the graph is pure green.)  In the middle, however, it is a bit noisy, with a range of overlap values interspersed.
+
+The following is a similar scatter plot for the same experiment, except now each dot corresponds to the average overlap for a set of up to 16 bucket pairs.  Here we see that much, though not all, of the noise of the pure scatter plot is removed:
+
+![](https://cloud.githubusercontent.com/assets/2162345/5900233/27a73d74-a567-11e4-984a-058b3a994eba.jpg)
+
+The following is a scatter plot where each dot gives the standard deviation for the set of up-to-sixteen samples.  
+
+![](https://cloud.githubusercontent.com/assets/2162345/5900267/78a25808-a567-11e4-98bd-e5c360dbac1c.jpg)
+
+Here again, we see that the complete-overlap and no-overlap edges of the plot are clean, but in the middle there can be substantial variation between measurements (upwards of 25%!).
+
+The following two graphs show the max and min of the up-to-16 samples:
+
+![](https://cloud.githubusercontent.com/assets/2162345/5900329/086e6f08-a568-11e4-82a1-849b37bc485f.jpg)
+
+![](https://cloud.githubusercontent.com/assets/2162345/5900345/3c834b56-a568-11e4-9423-007da2691dc8.jpg)
+
+This shows pretty clearly that there is a substantial middle range where a pair with some overlap may be reported as full or no overlap, in the extreme.  This is unfortunate in that it means we might often re-query and compare buckets when we really shouldn't have to.  It remains to be seen whether we can minimize this (by looking for averages over a number of buckets).
+
+Note that I tried hard to find out if any particular factors are causing this variation, for instance bucket size, bucket size ratio, sampling rate, number of set bits, but I couldn't find anything.  To now, this is the best I can do.
+
+Note also that I couldn't find any other basis on which to make the measurement (i.e. the number of bit positions that are 1 in one filter and 0 in the other).  I think there is substantial work still to be done on finding a good filter, but my hope is that this is good enough for practical purposes.
 
 
