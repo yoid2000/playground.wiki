@@ -251,6 +251,28 @@ done:
 }
 ```
 
+Finally, the reference code for comparing two filters, once they are selected, is:
 
+```
+/* 
+ * Finds 1) the number of bit positions in common between the
+ * two filters, and the unique bits of the first and second
+ * filters.  Happily (erroneously) compares two filters of different
+ * levels.  Up to calling routing to ensure this doesn't
+ * happen.  Never fails.
+ */
+compareFilterPair(one_filter *of1, one_filter *of2, compare *c)
+{
+  unsigned int i;
+  uint64_t anded;
+
+  c->common = 0;  c->first = 0; c->second = 0;
+  for (i = 0; i < FILTER_LEN; i++) {
+    c->first += __builtin_popcountll(of1->filter[i]);
+    c->second += __builtin_popcountll(of2->filter[i]);
+    c->common += __builtin_popcountll(of1->filter[i] & of2->filter[i]);
+  }
+}
+```
 
 
