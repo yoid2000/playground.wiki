@@ -290,5 +290,11 @@ compareFilterPair(one_filter *of1, one_filter *of2, compare *c)
 
 ### Filter Performance
 
-zzzz
+We ran an experiment where we created 10M pairs of buckets, where the smaller bucket ranged in size from 1 user to 10K users, and the larger bucket was between 1X and 16X times larger than the smaller bucket.  For each pair, we varied the overlap between the two buckets between 0% and 100%.  All random numbers are uniform distributed.  
+
+Following is a scatterplot of the total number of set bits in the filter for the smaller bucket (the smaller filter) on the X axis, and the total number of bits where the bit position is set in both filters:
+
+  ![](https://cloud.githubusercontent.com/assets/2162345/5900057/8a7900a2-a564-11e4-89e5-9c75c77ba6cc.jpg)
+
+
 
