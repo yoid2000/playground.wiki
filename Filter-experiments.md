@@ -39,10 +39,31 @@ Here we take `V` to mean `V OR !V`, depending on whether or not V has the attrib
 
 Note that for this attack, B1 and B2 do not have to be the same size.  We can detect this attack by finding tuples of buckets A, B, and C, whereby:
 
-1.  both A and B have substantial overlap with C, 
-1.  A and B have no overlap with each other, and 
+1.  both A and B have complete or nearly complete overlap with C, 
+1.  A and B have no overlap or almost no overlap with each other, and 
 1.  the sum of the sizes of A and B is very nearly the same as the size of C.  
 
+I say 'nearly' and 'almost' in the above because the attacker can introduce some chaff into the buckets if he can isolate additional users to use as plants.  The more plants, however, the more obvious the attack looks in the query code.
+
 When we find this situation, we can re-construct the buckets, and look for the attack.  
+
+**Attack 3:** This is a simple variant of attack 2, but where more than 2 bases are used:
+
+| Set of first buckets | Set of second buckets |
+| --- | --- |
+| [B1],[B2],...[Bn] | [B1+B2+...+Bn+V] |
+
+This approach is harder for us to detect.  There is less overlap, which means that we might miss some of the pairs.  When this happens, it will be harder to generate a complete N-tuple, because the sum of users on the left won't equal the sum of users on the right.  On the other hand, it isn't necessary to generate the complete N-tuple.  Indeed, if we only find only two buckets on the left and the bucket on the right, we'll have a very strong signal:  zero overlap between left-hand buckets, and complete overlap left to right.
+
+Note that this attack requires more samples from the attacker, because the left-hand buckets produce more noise (one noise component per bucket).
+
+**Attack 4:** Another variant of the above is to have combinations of base groups on both the left and the right.  For instance:
+
+| Set of first buckets | Set of second buckets |
+| --- | --- |
+| [B1+B2],[B3+B4] | [B1+B3+V],[B2+B4+V] |
+
+
+
 
 
