@@ -92,6 +92,19 @@ Two filters can only be compared if they have the same sampling rate (and theref
 Reference code for selecting sampling rates is as follows (C language....sorry):  
 
 ```
+/*
+ * level=0 means no filter
+ * level=1 means all bucket entries are put into filter
+ * level=2 means 1/4 the bucket entries are put into filter
+ * level=3 means 1/16 the bucket entries are put into the filter
+ * level=N means that 1/(2^^2(N-1)) bucket entries are put into the filter
+ */
+#define EMPTY_FILTER 0
+typedef struct one_filter_t {
+  uint8_t level;
+  uint64_t filter[FILTER_LEN];  // 1024 bits wide.
+} one_filter;
+
 typedef struct bucket_t {
   one_filter filters[FILTERS_PER_BUCKET];
   int bsize;	    // number of entries
