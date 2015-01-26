@@ -92,6 +92,12 @@ Two filters can only be compared if they have the same sampling rate (and theref
 Reference code for selecting sampling rates is as follows (C language....sorry):  
 
 ```
+typedef struct bucket_t {
+  one_filter filters[FILTERS_PER_BUCKET];
+  int bsize;	    // number of entries
+  uint64_t *list;   // pointer to first entry
+} bucket;
+
 #define F_ONE_MAX 0x80
 #define F_TWO_MAX (F_ONE_MAX<<2)
 #define F_THREE_MAX (F_TWO_MAX<<2)
