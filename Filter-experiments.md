@@ -184,3 +184,73 @@ makeOneFilter(bucket *bp, int i)
 }
 ```
 
+Given that two filters may have multiple matching sampling rates, we have the question of which matching rate to use.  In particular, we want to avoid filters with too few bits set, and filters with too many bits set.  After some experimentation, I settled on favoring a sampling rate where the bucket size of the larger bucket is between 300 and 800 (after sampling), and the smaller bucket is at least 100 (after sampling).  Note that, although I settled on this, in fact the system is pretty robust to these numbers, as long as the basic principle is followed.  Here is the reference code:
+
+```
+typedef struct compare_t {
+  int common;		// bits common between both filters
+  int first;		// total bits the first filter has
+  int second;		// total bits the second filter has
+  int numFirst;		// number of entries in first bucket
+  int numSecond;	// number of entries in second bucket
+  int level;		// the level used for the comparison
+			// 0 means no comparison made
+  int index1;
+  int index2;
+} compare;
+
+/* 
+ * Returns 1 if a pair of filters with matching level were
+ * found.  Else returns 0.
+ */
+compareFullFilters(bucket *bp1, bucket *bp2, compare *c)
+{
+  int i, j;
+  int save_i=0, save_j=0, firstTime=1;
+  int high, low, temp;
+
+  c->level = 0;    // indicates that no comparison was made
+  c->numFirst = bp1->bsize;
+  c->numSecond = bp2->bsize;
+  for (i = 0; i < FILTERS_PER_BUCKET; i++) {
+    for (j = 0; j < FILTERS_PER_BUCKET; j++) {
+      if (bp1->filters[i].level == bp2->filters[j].level) {
+        if (bp1->filters[i].level == 0) {goto done;}
+        // Ideally, the largest user count is between 300 and 800,
+        // and the smallest is least 100.
+        // This avoids excessive set bits due to simply large numbers
+        // (should consider avoiding this by having a 4th filter????)
+        high = bp1->bsize >> ((bp1->filters[i].level * 2) - 2);
+        low = bp2->bsize >> ((bp2->filters[j].level * 2) - 2);
+        if (low > high) {
+          temp = low;
+          low = high;
+          high = temp;
+        }
+        if (firstTime == 1) {
+          firstTime = 0;
+          save_i = i;
+          save_j = j;
+          if ((high >= 300) && (high <= 800) && (low >= 100)) {goto done;}
+        }
+        else if ((high >= 300) && (high <= 800) && (low >= 100)) {
+          save_i = i;
+          save_j = j;
+          goto done;
+        }
+      }
+    }
+  }
+done:
+  if (firstTime == 0) {
+    c->level = bp1->filters[save_i].level;
+    c->index1 = save_i;
+    c->index2 = save_j;
+    compareFilterPair(&(bp1->filters[save_i]), &(bp2->filters[save_j]), c);
+  }
+}
+```
+
+
+
+
