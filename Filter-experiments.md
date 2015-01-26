@@ -299,7 +299,7 @@ For each pair, we measured a number of things:
 1.  The number of bits that are 1 in one filter, and 0 in the other filter.
 1.  The number of bits that are zero in both filters for each bit position.
 
-Following is a scatterplot of the total number of set bits in the filter for the smaller bucket (the smaller filter) on the X axis, and the total number of bits where the bit position is set in both filters on the y axis, and the color is based on the amount of overlap (ground truth):
+Following is a scatterplot of the total number of set bits in the filter for the smaller bucket (the smaller filter) on the X axis, and the total number of bits where the bit position is set in both filters on the y axis, and the color is based on the amount of overlap (ground truth).  (The x-axis label of "Number One / Star Bits" means the number of bits that are one for the small bucket, and * for the large bucket.)
 
   ![](https://cloud.githubusercontent.com/assets/2162345/5900057/8a7900a2-a564-11e4-89e5-9c75c77ba6cc.jpg)
 
@@ -335,4 +335,9 @@ To complete the picture, we need to be able to go from two buckets with unknown 
 
 One way to do this would be to simply build a 1024 X 1024 array, each cell in the array representing a possible value of small-bucket-bits and common bits, and then index that array after computing the two values.  A slightly more space-efficient approach is to recognize that most of the values in that array are either not possible, and build an array that is small-bucket-bits on one axis, and the difference between small-bucket-bits and common-bits on the other.  
 
+The following graph shows that array, assuming the range 0-800 for the small-bucket-bits, and the range 0-256 for the difference between small-bucket-bits and common-bits, where each bit position is the average of up-to-16 samples.
+
+![](https://cloud.githubusercontent.com/assets/2162345/5901981/eddc124e-a576-11e4-8cf4-3cf6e3271f1e.jpg)
+
+The array isn't completely filled in because many of the bit positions are rarely if ever reached.  We can artificially fill them in.  To do this, everything to the left is given the value of '0' (for no overlap).  Everything else can be filled in with the nearest value to its left.
 
