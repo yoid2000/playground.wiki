@@ -17,7 +17,7 @@ The reason we need to measure overlap between buckets is that there are a number
 
 | Set of first buckets | Set of second buckets |
 | --- | --- |
-| B1+V | B1+(!V) |
+| [B1+V] | [B1+(!V)] |
 
 Note that creating the set of base users is as simple as hashing some attribute (location), and counting the users where the last X bits of the hash value are Y.  Each different Y generates a different set of orthogonal (non-overlapping) base users.
 
@@ -25,8 +25,24 @@ To defend against this attack, we identify bucket pairs that have high overlap (
 
 **Attack 2:** Create a bucket with base users B1, and another bucket with base users B2, where B1 and B2 are orthogonal.  Then create a third bucket that contains both B1 and B2, as well as the victim if the victim has the desired attribute (and without the victim otherwise).  Generate 40 or 50 of these three-bucket tuples.  Take the sum of the individual B1 and B2 buckets.  Take the sum of the combined B1+B2 buckets.  Divide each of the sums by the number of tuples.  The latter sum will be roughly 1 greater than the former sum if the victim has the attribute:
 
-```sum(B1's) + sum(B2's) = sum(B1+B2's+V)```
+| Set of first buckets | Set of second buckets |
+| --- | --- |
+| [B1],[B2] | [B1+B2+V] |
 
-Note that for this attack, B1 and B2 do not have to be the same size.  We can detect this attack by finding tuples of buckets A, B, and C, whereby both A and B have substantial overlap with C, A and B have no overlap with each other, and the sum of the sizes of A and B is very nearly the same as the size of C.  When we find this situation, we can zzzz
+Here we take `V` to mean `V OR !V`, depending on whether or not V has the attribute.  Alternatively, we could put V in the first set if it has the attribute, and in the second set if not:
+
+| Set of first buckets | Set of second buckets |
+| --- | --- |
+| [B1+V],[B2+v] | [B1+B2+(!V)] |
+
+(Moving forward, we'll assume that the attack can take either approach to inserting the victim, so we won't mention it again.)
+
+Note that for this attack, B1 and B2 do not have to be the same size.  We can detect this attack by finding tuples of buckets A, B, and C, whereby:
+
+1.  both A and B have substantial overlap with C, 
+1.  A and B have no overlap with each other, and 
+1.  the sum of the sizes of A and B is very nearly the same as the size of C.  
+
+When we find this situation, we can re-construct the buckets, and look for the attack.  
 
 
