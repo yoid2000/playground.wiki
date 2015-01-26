@@ -329,4 +329,10 @@ Note that I tried hard to find out if any particular factors are causing this va
 
 Note also that I couldn't find any other basis on which to make the measurement (i.e. the number of bit positions that are 1 in one filter and 0 in the other).  I think there is substantial work still to be done on finding a good filter, but my hope is that this is good enough for practical purposes.
 
+### Completing computeOverlap()
+
+To complete the picture, we need to be able to go from two buckets with unknown overlap to an estimate of overlap.  To do this, we can use the values in the average-overlap scatter plot above as a lookup table to get from filter bits to overlap estimate.  
+
+One way to do this would be to simply build a 1024 X 1024 array, each cell in the array representing a possible value of small-bucket-bits and common bits, and then index that array after computing the two values.  A slightly more space-efficient approach is to recognize that most of the values in that array are either not possible, and build an array that is small-bucket-bits on one axis, and the difference between small-bucket-bits and common-bits on the other.  
+
 
