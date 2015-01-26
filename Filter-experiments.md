@@ -71,5 +71,26 @@ Here the signal is partial overlap left-to-right, no overlap among left-side buc
 
 ### Basic Compare Mechanism
 
+The basic mechanism is a variant on the bloom filter.  The principle is simple: we set certain bits in the filter according to the set of users in the corresponding bucket.  The more bits that match between two filters, the higher the overlap in the corresponding buckets.
+
+I want to keep the filters relatively small.  Of course, if every user (in a large bucket) is placed into a small filter, then the large majority of bits will be set to 1, and the filter won't work well.  Therefore, what we do is sample from the users in a deterministic way, and build our filters from the sampled users.  We can sample by taking only the users whose last X bits of the User ID are zero (here assuming that the User IDs are random uniformly distributed....otherwise we hash them first).  The larger the bucket, the bigger X is used, resulting in a smaller proportion of sampled users.
+
+In fact, we generate three filters per bucket, each filter 1024 bits wide, and each using a different sampling rate.  We use the following numbers:
+
+| Bucket Size | Sampling Rates |
+| --- | --- |
+| < 128 | 1 |
+| >= 128, < 512 | 1, 1/4 |
+| >= 512, < 2048 | 1, 1/4, 1/16 |
+| >= 2048, < 8192 | 1/4, 1/16, 1/64 |
+| >= 8192, < 32768 | 1/16, 1/64, 1/256 |
+| >= 32768, < 131072 | 1/64, 1/256, 1/1024 |
+| . . . | . . . |
+
+
+
+
+
+
 
 
