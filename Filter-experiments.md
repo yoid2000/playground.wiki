@@ -5,14 +5,20 @@ This page documents a new kind of bucket digest that lets us efficiently (in tim
 
 ```overlap = computeOverlap(digest1, digest2)```
 
-```makeDigest()``` doesn't require any sorting, so runs O(N), where N is the number of users in the bucket.  ```computeOverlap()``` costs around a dozen bitwise compare operations.
+```makeDigest()``` doesn't require any sorting, so runs O(N), where N is the number of users in the bucket.  ```computeOverlap()``` costs around a dozen bitwise compare operations.  ```computerOverlap()``` is quite accurate for bucket that have nearly full overlap, or nearly zero overlap.  ```computerOverlap()``` is less accurate for buckets with partial overlap.  A pair of buckets with, say, 80% overlap might be computed as having between 50% and 100% overlap.  The average of 15 or so such compares, however, converges pretty well at around 80%.  (More measurements to come.) 
 
 The reason we need to measure overlap between buckets is that there are a number of sophisticated attacks that involve buckets that overlap, but are not identical matches (and so won't be found by the bucket hash compare).  The attacks are summarized here (note that none of these attacks require only the ability to isolate the victim...no other knowledge of the database is required):
 
 **Attack 1:** Create two buckets.  Both buckets have the same set of "base" users (doesn't matter what users or how many, as long as they are the same), but one bucket contains the victim if the victim has a given attribute, and the other bucket contains the victim is the victim does not have the attribute.  Generate 40 or 50 of these, each with a different set of base users.  The take the sum of all the first buckets, and the sum of all the second buckets. The higher sum contains the victim.
 
-Note that creating the set of base users is as simple as hashing some attribute (location), and counting the users where the last X bits of the hash value are Y.  Each different Y generates a different set of base users (non-overlapping).
+Note that creating the set of base users is as simple as hashing some attribute (location), and counting the users where the last X bits of the hash value are Y.  Each different Y generates a different set of orthogonal (non-overlapping) base users.
 
+To defend against this attack, we identify bucket pairs that have high overlap (with pretty high probability), regenerate the full buckets by repeating the queries, then compare the full buckets.  If they differ by one or a few users, we can remove those users.
 
+**Attack 2:** Create a bucket with base users B1, and another bucket with base users B2, where B1 and B2 are orthogonal.  Then create a third bucket that contains both B1 and B2, as well as the victim if the victim has the desired attribute (and without the victim otherwise).  Generate 40 or 50 of these three-bucket tuples.  Take the sum of the individual B1 and B2 buckets.  Take the sum of the combined B1+B2 buckets.  Divide each of the sums by the number of tuples.  The latter sum will be roughly 1 greater than the former sum if the victim has the attribute:
+
+```sum(B1's) + sum(B2's) = sum(B1+B2's+V)```
+
+Note that for this attack, B1 and B2 do not have to be the same size.  We can detect this attack by finding tuples of buckets A, B, and C, whereby both A and B have substantial overlap with C, A and B have no overlap with each other, and the sum of the sizes of A and B is very nearly the same as the size of C.  When we find this situation, we can zzzz
 
 
