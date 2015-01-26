@@ -9,7 +9,7 @@ This page documents a new kind of bucket digest that lets us efficiently (in tim
 
 ```makeDigest()``` doesn't require any sorting, so runs O(N), where N is the number of users in the bucket.  ```computeOverlap()``` costs around a dozen bitwise compare operations.  
 
-```computerOverlap()``` can compare buckets of different size.  In this case, the reported ```overlap``` is the percentage of users in the smaller bucket that are also in the larger bucket.  ```computeOverlap()``` only works if the larger bucket is no more than 16X larger than the smaller bucket.  
+```computerOverlap()``` can compare buckets of different size.  In this case, the reported ```overlap``` is the percentage of users in the smaller bucket that are also in the larger bucket.  ```computeOverlap()``` only works for sure if the larger bucket is no more than 16X larger than the smaller bucket, and never works if the larger bucket is more than 64X larger than the smaller.
 
 is quite accurate for bucket that have nearly full overlap, or nearly zero overlap.  ```computerOverlap()``` is less accurate for buckets with partial overlap.  A pair of buckets with, say, 80% overlap might be computed as having between 50% and 100% overlap.  The average of 15 or so such compares, however, converges pretty well at around 80%.  (More measurements to come.) 
 
@@ -87,10 +87,47 @@ In fact, we generate three filters per bucket, each filter 1024 bits wide, and e
 | >= 32768, < 131072 | 1/64, 1/256, 1/1024 |
 | . . . | . . . |
 
+Two filters can only be compared if they have the same sampling rate (and therefore are sampling from the same subset of users).  What this means in practice is that if one bucket is more than 16X larger than another bucket, it may not be possible to compare them.  As an example, a bucket with 200 users can be compared with a bucket with 3000 users, because they share a sampling rate of 1/4.  The 200-user bucket, however, cannot be compared with a 9000-user bucket.  
 
+Reference code for selecting sampling rates is as follows (C language....sorry):  
 
+```
+#define F_ONE_MAX 0x80
+#define F_TWO_MAX (F_ONE_MAX<<2)
+#define F_THREE_MAX (F_TWO_MAX<<2)
+#define MAX_LEVEL 24  // absurdly large bucket (must be 24)
 
+setLevelsBasedOnBucketSize(bucket *bp)
+{
+  int min, max, level;
 
-
-
-
+  if (bp->bsize < F_ONE_MAX) {
+    // special case, only one level possible
+    bp->filters[0].level = 1;
+    bp->filters[1].level = 0;
+    bp->filters[2].level = 0;
+  } 
+  else if (bp->bsize < F_TWO_MAX) {
+    // special case, only one level possible
+    bp->filters[0].level = 1;
+    bp->filters[1].level = 2;
+    bp->filters[2].level = 0;
+  } 
+  else {
+    min = F_TWO_MAX;
+    max = F_THREE_MAX;
+    for (level = 1; level < MAX_LEVEL; level++) {
+      if ((bp->bsize >= min) && (bp->bsize < max)) {
+        bp->filters[0].level = level;
+        bp->filters[1].level = level+1;
+        bp->filters[2].level = level+2;
+        break;
+      }
+      min <<= 2;
+      max <<= 2;
+    }
+  }
+  // MAX_LEVEL is so high, we'll never get here without
+  // setting the levels
+}
+```
