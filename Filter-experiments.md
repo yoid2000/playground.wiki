@@ -339,5 +339,15 @@ The following graph shows that array, assuming the range 0-800 for the small-buc
 
 ![](https://cloud.githubusercontent.com/assets/2162345/5901981/eddc124e-a576-11e4-8cf4-3cf6e3271f1e.jpg)
 
-The array isn't completely filled in because many of the bit positions are rarely if ever reached.  We can artificially fill them in.  To do this, everything to the left is given the value of '0' (for no overlap).  Everything else can be filled in with the nearest value to its left.
+The array isn't completely filled in because many of the bit positions are rarely if ever reached.  We can artificially fill them in.  To do this, everything to the left is given the value of '0' (for no overlap).  Everything else can be filled in with the nearest value to its left.  The following graph shows how the empty cells would be filled in using this procedure:
+
+![](https://cloud.githubusercontent.com/assets/2162345/5903126/2f5f824c-a580-11e4-90c2-72e7426a1711.jpg)
+
+The final array (combining initially filled cells and artificially filled cells) looks like this:
+
+![](https://cloud.githubusercontent.com/assets/2162345/5903200/9047cd9e-a580-11e4-850e-bc46e1ac9d24.jpg)
+
+This 800 X 256 2-dimensional array can be used as the lookup table for estimating overlap.
+
+
 
