@@ -33,7 +33,7 @@ Here we take `V` to mean `V OR !V`, depending on whether or not V has the attrib
 
 | Set of first buckets | Set of second buckets |
 | --- | --- |
-| [B1+V],[B2+v] | [B1+B2+(!V)] |
+| [B1+V],[B2+V] | [B1+B2+(!V)] |
 
 (Moving forward, we'll assume that the attack can take either approach to inserting the victim, so we won't mention it again.)
 
@@ -62,6 +62,8 @@ Note that this attack requires more samples from the attacker, because the left-
 | Set of first buckets | Set of second buckets |
 | --- | --- |
 | [B1+B2],[B3+B4] | [B1+B3+V],[B2+B4+V] |
+
+Here the signal is partial overlap left-to-right, no overlap among left-side buckets, and no overlap among right-side buckets.  This is pretty messy, because one can expect a legitimate set of buckets to often have partial overlap and no overlap.  What I think we'll have to do is to generate a graph, whereby a link in the graph denotes partial overlap, and then try to discover bipartite sub-graphs.  
 
 
 
