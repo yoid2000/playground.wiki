@@ -288,4 +288,7 @@ compareFilterPair(one_filter *of1, one_filter *of2, compare *c)
 }
 ```
 
+### Filter Performance
+
+zzzz
 
