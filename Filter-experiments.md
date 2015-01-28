@@ -349,5 +349,8 @@ The final array (combining initially filled cells and artificially filled cells)
 
 This 800 X 256 2-dimensional array can be used as the lookup table for estimating overlap.
 
+In some testing of this array as a lookup table, I found that often the X,0 position in the array is not 63 (perfect match) as I had expected.  Indeed, sometimes the table tells me that a pair of perfect matches are, say, 91% or 92% matching.  The reason for this is that I populated the table with many bucket pairs that differ by 16X in size.  So, for instance, we can have cases where the small bucket filter has say 25 bits set, and large bucket filter has 400 bits set.  If these two buckets have 90% overlap, then 22 or 23 of the matching bits will be due to the overlap, but the remaining 2 or 3 bits might match by chance (since there is a 1/3 chance that a given bit will be set in the larger filter).  I think this may be pulling the average down.  The following scatter plot has the number of 1 bits in the smaller bucket filter (numFirst), against the number of 1 bits in the larger bucket filter (numSecond).  The color shows the size ratio between the two buckets.  You can see that pairs with a large size ratio contribute to cases where we have a small number of filter bits against a large number of filter bits.
 
+![](https://cloud.githubusercontent.com/assets/2162345/5940883/e469c4ac-a70d-11e4-9674-e7f1d2d2efa3.jpg) 
 
+I'm not sure I need to do anything about this or not (other than understand in the defense mechanism that this can be the case).
