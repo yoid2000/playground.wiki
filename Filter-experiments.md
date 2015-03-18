@@ -359,6 +359,86 @@ I'm not sure I need to do anything about this or not (other than understand in t
 
 ### An enhancement
 
-Working with the above design, I found that for buckets of similar size and relatively low overlap, the amount of overlap was being under-estimated, thus making it hard to detect attacks.  This particular case is interesting because attacks that have relatively low overlap on *all* buckets also tend to have a similar size.  zzzz
+Working with the above design, I found that for buckets of similar size and relatively low overlap, the amount of overlap was being under-estimated, thus making it hard to detect attacks.  This particular case is interesting because attacks that have relatively low overlap on *all* buckets also tend to have a similar size.  
 
+As a result, I calibrated a second overlap table.  Unlike the first table, which covers a wide range of bucket sizes and variations in bucket sizes (ratio up to 1/16), this second table only deals with buckets where the smaller bucket is 2000 users or less, and the larger bucket is no more than 50% larger than the smaller bucket.  Within these limitations, this second table is much more accurate than the first table.  Specifically, the overlap estimates look like this:
+
+![](https://cloud.githubusercontent.com/assets/2162345/6712435/d1b1da84-cd8c-11e4-81d3-3e7f9ed01934.jpg)
+
+and the standard deviation among the samples is much smaller than the previous case: 
+
+![](https://cloud.githubusercontent.com/assets/2162345/6712465/05a38360-cd8d-11e4-8c45-00e7ba810016.jpg)
+
+As a result of having two tables, the routing that compares two digests first checks to see if the conditions stated above hold true (smaller bucket < 2000 entries, larger bucket < 1.5x the smaller bucket), and chooses the new table to lookup the overlap estimate.  The resulting modified reference code is here:
+
+```
+/* 
+ * Doesn't matter which bucket is bigger.
+ */
+compareFullFilters(bucket *bp1, bucket *bp2, compare *c)
+{
+  int i, j;
+  int save_i=0, save_j=0, firstTime=1;
+  int high, low;
+  bucket *bl, *bs;  // large and small
+
+  // force bp1 to be the smaller bucket
+  if (bp1->bsize > bp2->bsize) {
+    bl = bp1;
+    bs = bp2;
+  }
+  else {
+    bl = bp2;
+    bs = bp1;
+  }
+  c->level = 0;    // indicates that no comparison was made
+  c->numFirst = bs->bsize;
+  c->numSecond = bl->bsize;
+  for (i = 0; i < FILTERS_PER_BUCKET; i++) {
+    for (j = 0; j < FILTERS_PER_BUCKET; j++) {
+      if (bs->filters[i].level == bl->filters[j].level) {
+        if (bs->filters[i].level == 0) {goto done;}
+        // Ideally, the largest user count is between 300 and 800,
+        // and the smallest is least 100.
+        // This avoids excessive set bits due to simply large numbers
+        // (should consider avoiding this by having a 4th filter????)
+        low = bs->bsize >> ((bs->filters[i].level * 2) - 2);
+        high = bl->bsize >> ((bl->filters[j].level * 2) - 2);
+        if (firstTime == 1) {
+          firstTime = 0;
+          save_i = i;
+          save_j = j;
+          if ((high >= 300) && (high <= 800) && (low >= 100)) {goto done;}
+        }
+        else if ((high >= 300) && (high <= 800) && (low >= 100)) {
+          save_i = i;
+          save_j = j;
+          goto done;
+        }
+      }
+    }
+  }
+done:
+  if (firstTime == 0) {
+    c->level = bs->filters[save_i].level;
+    c->index1 = save_i;
+    c->index2 = save_j;
+    compareFilterPair(&(bs->filters[save_i]), &(bl->filters[save_j]), c);
+    if ((i = c->first) >= 800) {
+      i = 799;
+    }
+    if ((j = (c->first - c->common)) >= 256) {
+      j = 255;
+    }
+    // to avoid floating point math in this operation, we use
+    // (bs->bsize + (bs->bsize>>1)) instead of (bs->bsize * 1.5)
+    if ((bs->bsize <= 2000) && ((bs->bsize + (bs->bsize >> 1)) >= bl->bsize)) {
+      c->overlap = partial_overlap_array[i][j];
+    }
+    else {
+      c->overlap = full_overlap_array[i][j];
+    }
+  }
+}
+```
 
