@@ -356,3 +356,9 @@ In some testing of this array as a lookup table, I found that often the X,0 posi
 ![](https://cloud.githubusercontent.com/assets/2162345/5940883/e469c4ac-a70d-11e4-9674-e7f1d2d2efa3.jpg) 
 
 I'm not sure I need to do anything about this or not (other than understand in the defense mechanism that this can be the case).
+
+### An enhancement
+
+Working with the above design, I found that for buckets of similar size and relatively low overlap, the amount of overlap was being under-estimated, thus making it hard to detect attacks.  This particular case is interesting because attacks that have relatively low overlap on *all* buckets also tend to have a similar size.  zzzz
+
+
