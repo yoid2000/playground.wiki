@@ -69,6 +69,8 @@ Note that this attack requires more samples from the attacker, because the left-
 
 Here the signal is partial overlap left-to-right, no overlap among left-side buckets, and no overlap among right-side buckets.  This is pretty messy, because one can expect a legitimate set of buckets to often have partial overlap and no overlap.  What I think we'll have to do is to generate a graph, whereby a link in the graph denotes partial overlap, and then try to discover bipartite sub-graphs.  
 
+Note that this attack can be taken to an extreme.  One could, for instance, make 16 buckets on each side, each with 1/16 overlap with buckets on the other side (using 256 blocks).  I don't think we'll be able to use overlap to detect something like this.  Rather, we'll have to look for some other signal.  (For instance, in this specific case, we would see some set of buckets with roughly the same size and little overlap.)
+
 ### Basic Compare Mechanism
 
 The basic mechanism is a variant on the bloom filter.  The principle is simple: we set certain bits in the filter according to the set of users in the corresponding bucket.  The more bits that match between two filters, the higher the overlap in the corresponding buckets.
