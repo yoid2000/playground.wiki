@@ -1,5 +1,13 @@
 
 
+## Rhoda:  Rough Overlap Detection Anonymization
+
+This page documents a method of anonymization whereby the rough amount of overlap between different buckets is measured in an efficient manner.  This contrasts with our current form of overlap detection, whereby we can only detect complete matches (using a hash of the users in a bucket).  We'll give the new approach a working name of "Rhoda", which comes from "Rough Overlap Detection Anonymization".
+
+Rhoda deals with a class of difference attack that only requires that the attacker can isolate a single user (the victim).  To isolate means to uniquely identify the user in the query based on one or more user attributes.  The attacker doesn't need to be able to isolate any other users.  The attacks are described in the following section.
+
+### Outline
+
 [Attacks](#attacks)
 
 -   [Controlling Overlap in General Clusters](#controlling-overlap-in-general-clusters)
@@ -9,13 +17,6 @@
 [Defense](#defense)
 
 -  [Criteria for identifying Attack Clusters](#criteria-for-identifying-attack-clusters)
-
-
-## Rhoda:  Rough Overlap Detection Anonymization
-
-This page documents a method of anonymization whereby the rough amount of overlap between different buckets is measured in an efficient manner.  This contrasts with our current form of overlap detection, whereby we can only detect complete matches (using a hash of the users in a bucket).  We'll give the new approach a working name of "Rhoda", which comes from "Rough Overlap Detection Anonymization".
-
-Rhoda deals with a class of difference attack that only requires that the attacker can isolate a single user (the victim).  To isolate means to uniquely identify the user in the query based on one or more user attributes.  The attacker doesn't need to be able to isolate any other users.  The attacks are described in the following section.
 
 ### Attacks
 
