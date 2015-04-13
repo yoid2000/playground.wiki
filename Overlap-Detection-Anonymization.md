@@ -2,13 +2,13 @@
 
 [Attacks](#attacks)
 
-   [Controlling Overlap in General Clusters](#controlling-overlap-in-general-clusters)
+-   [Controlling Overlap in General Clusters](#controlling-overlap-in-general-clusters)
 
-   [Attack Variations](#attack-variations)
+-   [Attack Variations](#attack-variations)
 
 [Defense](#defense)
 
-  [Criteria for identifying Attack Clusters](#criteria-for-identifying-attack-clusters)
+-  [Criteria for identifying Attack Clusters](#criteria-for-identifying-attack-clusters)
 
 
 ## Rhoda:  Rough Overlap Detection Anonymization
