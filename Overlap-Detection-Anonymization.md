@@ -71,7 +71,8 @@ There are a number of important variants of the general cluster.  These variants
 
 Before discussing the variants, we need to first define overlap.  In general, two buckets that are to be measured for overlap may be of different size.  We define overlap as:
 
-* The fraction of users in the smaller bucket that appear in the larger bucket.  
+**Overlap:** The fraction of users in the smaller bucket that appear in the larger bucket.  
+
 Some examples:
 
 * If two buckets have identical users lists, then they have 100% overlap.
