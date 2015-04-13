@@ -91,3 +91,5 @@ is written as:
 | --- | --- |
 | AB | AC |
 | CD | BD |
+
+where B1=A, B2=B, B3=C, and B4=D.
