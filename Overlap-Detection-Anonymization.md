@@ -87,6 +87,8 @@ Some examples:
 * If one bucket has 100 users, and the other bucket has 200 users, and all 100 users of the smaller bucket appear in the bigger bucket, then they are considered to have 100% overlap.
 * If one bucket has 100 users, and the other bucket has 200 users, and there are 25 users in common between both buckets, then they are considered to have 25% overlap.
 
+In our system, we have both *estimated overlap* and *true overlap*.  Estimated overlap uses a highly efficient mechanism that roughly measures overlap based on a *digest* of the bucket (see [zzzz](*zzzz)).  True overlap is an exact measure based on a comparison of the user lists.  Normally when we refer to simply "overlap" in this document, we mean estimated overlap.  
+
 An attacker can roughly control the number of users in any given block.  He can do this by, for instance, manipulating the number of bits in a mask that must match a give value.  For example, a block where the last 6 bits are zero produces twice as many users as a block where the last 7 bits are zero.  Or, an attacker can create a block by combining N smaller blocks and treating them as a unit.  Of course, an attacker can control exactly which blocks go into each bucket.
 
 In what follows, I introduce a different nomenclature.  Each block is represented by a letter.  An upper-case letter refers to a large block, and a lower-case letter refers to a small block.  (Again, the large block may be composed of multiple small blocks, but they are treated as a single block.)  In practice, the large block is around 10X - 15X bigger than the smaller block.  The reason for this has to do with the sensitivity of our overlap detection algorithm.  This will become clearer later on.
