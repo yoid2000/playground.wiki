@@ -9,7 +9,7 @@
 
 This page documents a method of anonymization whereby the rough amount of overlap between different buckets is measured in an efficient manner.  This contrasts with our current form of overlap detection, whereby we can only detect complete matches (using a hash of the users in a bucket).  We'll give the new approach a working name of "Rhoda", which comes from "Rough Overlap Detection Anonymization".
 
-Rhoda deals with a class of difference attack that only requires that the attacker can isolate a single user (the victim).  The attacker doesn't need to be able to isolate any other users.  The attacks are described in the following section.
+Rhoda deals with a class of difference attack that only requires that the attacker can isolate a single user (the victim).  To isolate means to uniquely identify the user in the query based on one or more user attributes.  The attacker doesn't need to be able to isolate any other users.  The attacks are described in the following section.
 
 ### Attacks
 
@@ -163,3 +163,4 @@ Here, every bucket on the left shares exactly one block with every bucket on the
 
 There are a bunch of variations on these attacks.  First, the different types of clusters can be mixed up while attacking a given victim.  Of course, the buckets from different clusters can be interspersed, and multiple victims can be attacked at once, with the buckets from these different attacks being interspersed.  The buckets with victims can be generated before the buckets without victims, or vice versa.  The attacker may vary the size of buckets overall (some clusters have larger buckets, some smaller).   In addition, non-attack buckets can be interspersed with the attack buckets.
 
+The attacker can also put "plants" in the buckets.  A plant is a user that the attacker can isolate, and therefore cause to be in a bucket with 100% certainty.  The use of plants can, for instance, reduce the amount of overlap in pairs of buckets.
