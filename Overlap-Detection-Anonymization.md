@@ -6,13 +6,10 @@
 ## Rhoda:  Rough Overlap Detection Anonymization
 
 
-
 | left | right | - | left | right | - | left | right | - | left | right |
-| --- | --- | - | --- | --- | - | --- | --- | - | --- | --- |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | AB | AC | - | EF | EG | - | IJ | IK | - | MN | MO |
 | CD | BD | - | GH | FH | - | KL | JL | - | OP | NP |
-
-
 
 
 This page documents a method of anonymization whereby the rough amount of overlap between different buckets is measured in an efficient manner.  This contrasts with our current form of overlap detection, whereby we can only detect complete matches (using a hash of the users in a bucket).  We'll give the new approach a working name of "Rhoda", which comes from "Rough Overlap Detection Anonymization".
