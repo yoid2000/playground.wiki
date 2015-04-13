@@ -79,7 +79,15 @@ An attacker can roughly control the number of users in any given block.  He can 
 
 In what follows, I introduce a different nomenclature.  Each block is represented by a letter.  An upper-case letter refers to a large block, and a lower-case letter refers to a small block.  (Again, the large block may be composed of multiple small blocks, but they are treated as a single block.)  In practice, the large block is around 10X - 15X bigger than the smaller block.  The reason for this has to do with the sensitivity of our overlap detection algorithm.  This will become clearer later on.
 
+In the new nomenclature, the following cluster:
+
+| Set of first buckets | Set of second buckets |
 | --- | --- |
 | [B1+B2],[B3+B4] | [B1+B3+V],[B2+B4+V] |
 
-| [B1+B2],[B3+B4] | [B1+B3+V],[B2+B4+V] |
+is written as:
+
+| left | right |
+| --- | --- |
+| AB | AC |
+| CD | BD |
