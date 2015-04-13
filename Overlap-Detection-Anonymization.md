@@ -1,6 +1,8 @@
 
 [Attacks](#attacks)
 
+[Controlling Overlap in General Clusters](#controlling-overlap-in-general-clusters)
+
 ## Rhoda:  Rough Overlap Detection Anonymization
 
 This page documents a method of anonymization whereby the rough amount of overlap between different buckets is measured in an efficient manner.  This contrasts with our current form of overlap detection, whereby we can only detect complete matches (using a hash of the users in a bucket).  We'll give the new approach a working name of "Rhoda", which comes from "Rough Overlap Detection Anonymization".
@@ -17,7 +19,7 @@ Rhoda deals with a class of difference attack that only requires that the attack
 
 Note that creating the set of base users is as simple as hashing some attribute (location), and counting the users where the last X bits of the hash value are Y.  Each different Y generates a different set of orthogonal (non-overlapping) base users.
 
-**Attack 2:** Create a bucket with base users B1, and another bucket with base users B2, where B1 and B2 are have no users in common.  Then create a third bucket that contains both B1 and B2, as well as the victim if the victim has the desired attribute (and without the victim otherwise).  Generate 40 or 50 of these three-bucket tuples.  Take the sum of the individual B1 and B2 buckets.  Take the sum of the combined B1+B2 buckets.  Divide each of the sums by the number of tuples.  The latter sum will be roughly 1 greater than the former sum if the victim has the attribute:
+**Attack 2: Bolas** Create a bucket with base users B1, and another bucket with base users B2, where B1 and B2 are have no users in common.  Then create a third bucket that contains both B1 and B2, as well as the victim if the victim has the desired attribute (and without the victim otherwise).  Generate 40 or 50 of these three-bucket tuples.  Take the sum of the individual B1 and B2 buckets.  Take the sum of the combined B1+B2 buckets.  Divide each of the sums by the number of tuples.  The latter sum will be roughly 1 greater than the former sum if the victim has the attribute:
 
 | Set of first buckets | Set of second buckets |
 | --- | --- |
@@ -31,25 +33,48 @@ Here we take `V` to mean `V OR !V`, depending on whether or not V has the attrib
 
 (Moving forward, we'll assume that the attack can take either approach to inserting the victim, so we won't mention it again.)
 
-Note that for this attack, B1 and B2 do not have to be the same size.  
+Lets refer to B1 as a "block" of users.  The bucket on the right consists of two blocks (B1 and B2) potentially plus the victim.
 
-**Attack 3:** This is a simple variant of attack 2, but where more than 2 bases are used:
+Note that for this attack, the blocks B1 and B2 do not have to be the same size.   Indeed, the attacker cannot control the exact size of the buckets.
+
+This attack can be generalized to any number of blocks:
 
 | Set of first buckets | Set of second buckets |
 | --- | --- |
 | [B1],[B2],...[Bn] | [B1+B2+...+Bn+V] |
 
-This approach is harder for us to detect.  There is less overlap, which means that we might miss some of the pairs.  When this happens, it will be harder to generate a complete N-tuple, because the sum of users on the left won't equal the sum of users on the right.  On the other hand, it isn't necessary to generate the complete N-tuple.  Indeed, if we only find only two buckets on the left and the bucket on the right, we'll have a very strong signal:  zero overlap between left-hand buckets, and complete overlap left to right.
+As the number of buckets increases, the overall amount of noise also increases, requiring more tuples to reach a given amount of confidence.  Also, the more buckets, the larger the bucket on the right must be.  If the bucket on the right is bigger than 1000 or so, the base amount of noise will increase (because we increase the noise as long as we stay within 1% error).  For these reasons, there is a limit on how many buckets can be used for this attack.
 
-Note that this attack requires more samples from the attacker, because the left-hand buckets produce more noise (one noise component per bucket).
-
-**Attack 4:** Another variant of the above is to have combinations of base groups on both the left and the right.  For instance:
+**Attack 4: General Cluster** Another variant of the above is to have multiple buckets on both the left and the right.  For instance:
 
 | Set of first buckets | Set of second buckets |
 | --- | --- |
 | [B1+B2],[B3+B4] | [B1+B3+V],[B2+B4+V] |
 
-Here the signal is partial overlap left-to-right, no overlap among left-side buckets, and no overlap among right-side buckets.  This is pretty messy, because one can expect a legitimate set of buckets to often have partial overlap and no overlap.  What I think we'll have to do is to generate a graph, whereby a link in the graph denotes partial overlap, and then try to discover bipartite sub-graphs.  
+There are a huge number of cluster variations.  The above example has four blocks total, with two buckets on the left and two buckets on the right.  But there could be more buckets on either side, and each side can have a different number of buckets.  For instance, the following has three buckets on the left, each with two blocks, and two buckets on the right, each with three blocks:
 
-Note that this attack can be taken to an extreme.  One could, for instance, make 16 buckets on each side, each with 1/16 overlap with buckets on the other side (using 256 blocks).  I don't think we'll be able to use overlap to detect something like this.  Rather, we'll have to look for some other signal.  (For instance, in this specific case, we would see some set of buckets with roughly the same size and little overlap.)
+| Set of first buckets | Set of second buckets |
+| --- | --- |
+| [B1+B2],[B2+B3],[B3,B4] | [B1+B2+B3+V],[B2+B3+B4+V] |
 
+The attack works as long as there are identical sets of blocks on the left and right.  (In the above example, B1 and B4 appear once on each side, and B2 and B3 each appear twice on each side.)  This is necessary for that the blocks on both sides cancel each other out.
+
+Strictly speaking, it is also better for the attacker if no two buckets in the attack are identical.  This is because identical buckets produce identical fixed noise, so it then takes more buckets to eliminate the noise through averaging.
+
+### Controlling Overlap in General Clusters
+
+There are a number of important variants of the general cluster.  These variants are important because they allow the attacker to have substantial control over how much overlap appears between the buckets in a cluster.  This control allows the attacker to try to manipulate clusters so as to avoid detection.
+
+Before discussing the variants, we need to first define overlap.  In general, two buckets that are to be measured for overlap may be of different size.  We define overlap as:
+
+* The fraction of users in the smaller bucket that appear in the larger bucket.  
+Some examples:
+
+* If two buckets have identical users lists, then they have 100% overlap.
+* If two buckets have no common users, then they have 0% overlap.
+* If one bucket has 100 users, and the other bucket has 200 users, and all 100 users of the smaller bucket appear in the bigger bucket, then they are considered to have 100% overlap.
+* If one bucket has 100 users, and the other bucket has 200 users, and there are 25 users in common between both buckets, then they are considered to have 25% overlap.
+
+An attacker can roughly control the number of users in any given block.  He can do this by, for instance, manipulating the number of bits in a mask that must match a give value.  For example, a block where the last 6 bits are zero produces twice as many users as a block where the last 7 bits are zero.  Or, an attacker can create a block by combining N smaller blocks and treating them as a unit.  Of course, an attacker can control exactly which blocks go into each bucket.
+
+In what follows, I introduce a different nomenclature.  Each block is represented by a letter.  An upper-case letter refers to a large block, and a lower-case letter refers to a small block.  (Again, the large block may be composed of multiple small blocks, but they are treated as a single block.)  In practice, the large block is around 10X - 15X bigger than the smaller block.  The reason for this has to do with the sensitivity of our overlap detection algorithm.  This will become clearer later on.
