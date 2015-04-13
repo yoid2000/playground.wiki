@@ -6,10 +6,12 @@
 ## Rhoda:  Rough Overlap Detection Anonymization
 
 
-| left | right | | left | right | | left | right | | left | right |
-| --- | --- | | --- | --- | | --- | --- | | --- | --- |
-| AB | AC | | EF | EG | | IJ | IK | | MN | MO |
-| CD | BD | | GH | FH | | KL | JL | | OP | NP |
+
+| left | right | - | left | right | - | left | right | - | left | right |
+| --- | --- | - | --- | --- | - | --- | --- | - | --- | --- |
+| AB | AC | - | EF | EG | - | IJ | IK | - | MN | MO |
+| CD | BD | - | GH | FH | - | KL | JL | - | OP | NP |
+
 
 
 
