@@ -1,6 +1,4 @@
 
-[Rhoda:  Rough Overlap Detection Anonymization](#rhoda:-rough-overlap-detection-anonymization)
-
 [Attacks](#attacks)
 
 ## Rhoda:  Rough Overlap Detection Anonymization
