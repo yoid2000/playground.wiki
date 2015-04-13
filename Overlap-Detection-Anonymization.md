@@ -102,7 +102,7 @@ where B1=A, B2=B, B3=C, and B4=D.  The victim V is implied.
 It is important to note that in the above cluster, there is relatively high overlap (say 50% or so) between all buckets on the left and all buckets on the right.  In other words, each pair 'AB-AC', 'AB-BD', 'CD-AC', and 'CD-BD' has roughly 50% overlap.  This has important implications for the ability of cloaks to detect this attack cluster.  Keeping in mind that the attacker needs 40 or 50 of these clusters to guess the victim attribute with high confidence, suppose that the attacker generated the following attack clusters:
 
 | left | right | - | left | right | - | left | right | - | left | right | ... |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | ... |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | AB | AC | - | EF | EG | - | IJ | IK | - | MN | MO | ... |
 | CD | BD | - | GH | FH | - | KL | JL | - | OP | NP | ... |
 
