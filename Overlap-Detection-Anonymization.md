@@ -6,12 +6,10 @@ This page documents a method of anonymization whereby the rough amount of overla
 
 Rhoda deals with a class of difference attack that only requires that the attacker can isolate a single user (the victim).  To isolate means to uniquely identify the user in the query based on one or more user attributes.  The attacker doesn't need to be able to isolate any other users.  The attacks are described in the following section.
 
-### Outline
+### Contents
 
 [Attacks](#attacks)
-
 -   [Controlling Overlap in General Clusters](#controlling-overlap-in-general-clusters)
-
 -   [Attack Variations](#attack-variations)
 
 [Defense](#defense)
