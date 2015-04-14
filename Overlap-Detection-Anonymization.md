@@ -17,6 +17,9 @@ Rhoda deals with a class of difference attack that only requires that the attack
 -  [Criteria for identifying Attack Clusters](#criteria-for-identifying-attack-clusters)
 -  [Validating Non-overlap Users as Victims](#validating-non-overlap-users-as-victims)
 -  [Adjusting for Victims](#adjusting-for-victims)
+-  [Which Buckets to Compare](#which-buckets-to-compare)
+
+[Summary of Tunable Parameters](#summary-of-tunable-parameters)
 
 ### Attacks
 
@@ -173,3 +176,55 @@ Here, every bucket on the left shares exactly one block with every bucket on the
 There are a bunch of variations on these attacks.  First, the different types of clusters can be mixed up while attacking a given victim.  Of course, the buckets from different clusters can be interspersed, and multiple victims can be attacked at once, with the buckets from these different attacks being interspersed.  The buckets with victims can be generated before the buckets without victims, or vice versa.  The attacker may vary the size of buckets overall (some clusters have larger buckets, some smaller).   In addition, non-attack buckets can be interspersed with the attack buckets.
 
 The attacker can also put "plants" in the buckets.  A plant is a user that the attacker can isolate, and therefore cause to be in a bucket with 100% certainty.  The use of plants can, for instance, reduce the amount of overlap in pairs of buckets in an attack cluster.  In the extreme, if the attacker could generate buckets with all plants, then the attack pairs need not have any overlap.  Rhoda can deal with a small number of plants, but not the extreme case.  The expectation is that using lots of plants will result in suspicious looking queries (tasks with an unusually large number of lines of code, or an unusually large number of unique tasks).  I have not tested this yet. 
+
+
+## Defense
+
+At a very high level, the cloak's defense algorithm works like this:
+
+* Measure overlap between bucket pairs
+* Try to identify attack clusters, identify victims within those clusters, and adjust answer counts to neutralize the effect of the victims
+* Generate an overlap "signature", detect suspicious behavior, and take appropriate action (report the suspicious queries, or in the extreme block the analyst).
+
+In the simulations I've built, I do the first two items pretty well.  Doing the third item will require some more simulation measurements, but critically will also require some real experience with real customers.  That's fine...we have time to do this.
+
+### Criteria for Identifying Attack Clusters
+
+We consider a *cluster* to be an attack cluster when the absolute (and true) number of non-overlapping users between the users on the left and the users on the right is less than some threshold.  In the code the threshold is called SIZE_CLOSE_THRESH and is set to 30, or half the size of the smaller bucket, whichever is smaller.  The non-overlapping users can come from both sides of the attack cluster.
+
+Note that by "attack cluster", we include all of the attacks described above.  In other words, an attack cluster can be as few as two buckets, one on each side, or any other combination.
+
+### Validating Non-overlap Users as Victims
+
+The value of sct essentially reflects the number of plants that the attacker needs to avoid having his attack clusters identified.  Without any plants, the number of non-overlap nodes in an attack cluster will be at most one---the victim.  With plants, the number can be higher.  The larger the value for sct, the more plants are required to get around the threshold.  The downside of large sct, however, is that there is a higher chance that a user who is not a victim is incorrectly identified as a victim and adjusted for.
+
+To avoid this, we require that a user be a non-overlap user in attack clusters multiple times before adjusting for the user.  The basic idea is to keep track of the number of times that a user is non-overlap in an attack cluster, and only adjust for the user when the number of times exceeds some threshold.  However, we want to allow for a user that has exceeded this threshold to be placed back below the threshold if the user is found not to be non-overlap in any attack clusters for a long time.
+
+The algorithm I implemented goes like this (see `hightouch.c` and `hightouch.h`).
+
+* Every time a user is non-overlap in an attack cluster, the `touches` counter is incremented.  (We call this "touching" a user.)
+* If the `touches` counter exceeds a noisy threshold HT_ATTACK_SUPPRESS_THRESH (set at 5), then the user is considered to be a victim, and is adjusted for.  The SD for the noisy threshold is set at HT_NOISE_SD = 1.
+* If the user is included in some number of consecutive buckets *without* being a non-overlap user in an attack cluster, then the `touches` counter is decremented.
+  * This number of consecutive buckets, called `drecrementThreshold`, varies with the number of times the user is touched.  Specifically, each time a user is touched, the `drecrementThreshold` doubles.  It is initially set at HT_INIT_DECREMENT_TOUCHES_THRESH = 1000.  It has a max value of HT_DECREMENT_TOUCHES_MAX = 1M.  (Note that currently we never reduce `drecrementThreshold`.  We may want to consider this at some point, because otherwise once a user is touched a number of times, it becomes very hard to reduce the `touch` counter.)
+
+I also considered having a higher touches threshold, above which the user is always suppressed, whether it is in an attack bucket or not.  We need real experience to decide if something like this is going to hurt us.  The key question is how often users get touched in a normal (non-attack) setting.
+
+
+### Adjusting for Victims
+
+To adjust for the victim(s) in an attack cluster, the number of victims on the left side must equal the number of victims on the right side.  This effectively forces the cluster into emulating the case where the victim does not have the attribute being measured.  
+
+An attack cluster can only be determined to be an attack cluster when the last bucket of the cluster is examined.  The victim may or may not appear in this last bucket, and may or may not appear in one or more earlier buckets from the attack cluster.  If an adjustment is needed, then it must be made to the count of the last bucket.  The algorithm is as follows:
+
+* Count the number of victims on the left side and right side of the attack cluster.  A victim is counted once for each time it appears (i.e. if it is in three buckets on the left side, the count is 3).  
+  * Recall that a user is considered a victim only if the number of touches exceeds the HT_ATTACK_SUPPRESS_THRESH threshold.
+* Adjust the count of the last bucket to remove any difference in the two victim counts.
+
+Some examples:
+
+* The number of victims on the right is 3, and on the left is 0.  The last bucket is on the left.  The last bucket's count is adjusted by adding 3.
+* The number of victims on the right is 3, and on the left is 0.  The last bucket is on the right.  The last bucket's count is adjusted by subtracting 3.
+* The number of victims on the right is 2, and on the left is 6.  The last bucket is on the right.  The last bucket's count is adjusted by adding 4.
+
+In the simulation code, we allow for the case where a bucket may be part of multiple attack clusters.  I don't know if this is something we really need to deal with or not.  I haven't thought through possible attacks where this is exploited.  Anyway, none of the attacks I coded up so far test this situation.
+
