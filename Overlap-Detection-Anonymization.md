@@ -28,7 +28,7 @@ Rhoda deals with a class of difference attack that only requires that the attack
 
 ### Attacks
 
-**Attack 1: Single Barbell** Create two buckets.  Both buckets have the same set of "base" users B1 (doesn't matter what users or how many, as long as they are the same), but one bucket contains the victim if the victim has a given attribute, and the other bucket contains the victim is the victim does not have the attribute.  Generate 40 or 50 of these, each with a different set of base users.  The take the sum of all the first buckets, and the sum of all the second buckets. The higher sum contains the victim (where V=1 if the victim has the attribute, and V=0 if not):
+**Attack 1: Single-Barbell** Create two buckets.  Both buckets have the same set of "base" users B1 (doesn't matter what users or how many, as long as they are the same), but one bucket contains the victim if the victim has a given attribute, and the other bucket contains the victim is the victim does not have the attribute.  Generate 40 or 50 of these, each with a different set of base users.  The take the sum of all the first buckets, and the sum of all the second buckets. The higher sum contains the victim (where V=1 if the victim has the attribute, and V=0 if not):
 
 | Set of first buckets | Set of second buckets |
 | --- | --- |
@@ -36,7 +36,7 @@ Rhoda deals with a class of difference attack that only requires that the attack
 
 Note that creating the set of base users is as simple as hashing some attribute (location), and counting the users where the last X bits of the hash value are Y.  Each different Y generates a different set of orthogonal (non-overlapping) base users.
 
-**Attack 2: Hammer Cluster** Create a bucket with base users B1, and another bucket with base users B2, where B1 and B2 are have no users in common.  Then create a third bucket that contains both B1 and B2, as well as the victim if the victim has the desired attribute (and without the victim otherwise).  Generate 40 or 50 of these three-bucket tuples.  Take the sum of the individual B1 and B2 buckets.  Take the sum of the combined B1+B2 buckets.  Divide each of the sums by the number of tuples.  The latter sum will be roughly 1 greater than the former sum if the victim has the attribute:
+**Attack 2: Hammer-Cluster** Create a bucket with base users B1, and another bucket with base users B2, where B1 and B2 are have no users in common.  Then create a third bucket that contains both B1 and B2, as well as the victim if the victim has the desired attribute (and without the victim otherwise).  Generate 40 or 50 of these three-bucket tuples.  Take the sum of the individual B1 and B2 buckets.  Take the sum of the combined B1+B2 buckets.  Divide each of the sums by the number of tuples.  The latter sum will be roughly 1 greater than the former sum if the victim has the attribute:
 
 | Set of first buckets | Set of second buckets |
 | --- | --- |
@@ -64,7 +64,7 @@ As the number of buckets increases, the overall amount of noise also increases, 
 
 (The reason for the names "barbell" and "hammer" will become clear later on.)
 
-**Attack 3: General Cluster** Another variant of the above is to have multiple buckets on both the left and the right.  For instance:
+**Attack 3: General-Cluster** Another variant of the above is to have multiple buckets on both the left and the right.  For instance:
 
 | Set of first buckets | Set of second buckets |
 | --- | --- |
@@ -126,7 +126,7 @@ It is important to note that in the above cluster, there is relatively high over
 These clusters are easy to identify, because there is substantial overlap within each cluster (4 overlapping pairs), and no overlap between clusters.  The following attacks make it harder to detect clusters.
 
 
-**Attack 4:  Barbell Cluster**   This attack looks like the following:
+**Attack 4:  Barbell-Cluster**   This attack looks like the following:
 
 | left | right |
 | --- | --- |
@@ -147,7 +147,7 @@ The attacker can create a barbell cluster with any number of barbells:
 
 The disadvantage of more barbells is that there is more noise introduced.  The advantage, however, is that the cost of identifying these clusters gets combinatorially expensive.  (In fact, as will be seen later, we don't try.  Rather, we simply determine that there is an unusually large number of barbells, and report this.)
 
-**Attack 5:  Nunchuk Cluster** This attack looks like the following:
+**Attack 5:  Nunchuk-Cluster** This attack looks like the following:
 
 | left | right |
 | --- | --- |
@@ -157,7 +157,7 @@ The disadvantage of more barbells is that there is more noise introduced.  The a
 
 Here, the pair 'a-aB' has 100% overlap, and 'aB-Bc' has high overlap.  I refer to the first pair as a "hammer" (high-overlap pair with a "heavy" large-bucket head, and a "light" small-bucket handle).  Perhaps this is getting a bit silly, but I refer to these two pairs together as a nunchuk.  The two nunchuks are connected by a hard-to-detect low overlap pair 'Bc-cD'.  
 
-**Attack 6:  Barbell-Nunchuk Cluster**  This attack is as follows:
+**Attack 6:  Barbell-Nunchuk-Cluster**  This attack is as follows:
 
 | left | right |
 | --- | --- |
@@ -165,7 +165,7 @@ Here, the pair 'a-aB' has 100% overlap, and 'aB-Bc' has high overlap.  I refer t
 | bC | Cd |
 | d | - |
 
-**Attack 7:  Perfect Cluster**  A small version of a perfect cluster looks like this:
+**Attack 7:  Perfect-Cluster**  A small version of a perfect cluster looks like this:
 
 | left | right |
 | --- | --- |
