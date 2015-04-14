@@ -17,6 +17,7 @@ Rhoda deals with a class of difference attack that only requires that the attack
 [Defense](#defense)
 
 -  [Criteria for identifying Attack Clusters](#criteria-for-identifying-attack-clusters)
+-  [Hightouch Algorithm for Victims](#hightouch-algorithm-for-victims)
 
 ### Attacks
 
