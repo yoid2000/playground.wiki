@@ -21,6 +21,8 @@ Rhoda deals with a class of difference attack that only requires that the attack
 
 [Summary of Tunable Parameters](#summary-of-tunable-parameters)
 
+[Bucket Digest Details](#bucket-digest-details)
+
 ### Attacks
 
 **Attack 1: Single Barbell** Create two buckets.  Both buckets have the same set of "base" users B1 (doesn't matter what users or how many, as long as they are the same), but one bucket contains the victim if the victim has a given attribute, and the other bucket contains the victim is the victim does not have the attribute.  Generate 40 or 50 of these, each with a different set of base users.  The take the sum of all the first buckets, and the sum of all the second buckets. The higher sum contains the victim (where V=1 if the victim has the attribute, and V=0 if not):
@@ -228,3 +230,7 @@ Some examples:
 
 In the simulation code, we allow for the case where a bucket may be part of multiple attack clusters.  I don't know if this is something we really need to deal with or not.  I haven't thought through possible attacks where this is exploited.  Anyway, none of the attacks I coded up so far test this situation.
 
+
+## Bucket Digest Details
+
+TBD
