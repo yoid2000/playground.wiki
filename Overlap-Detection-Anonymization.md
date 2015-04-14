@@ -16,6 +16,7 @@ Rhoda deals with a class of difference attack that only requires that the attack
 
 -  [Criteria for identifying Attack Clusters](#criteria-for-identifying-attack-clusters)
 -  [Validating Non-overlap Users as Victims](#validating-non-overlap-users-as-victims)
+-  [Adjusting for Victims](#adjusting-for-victims)
 
 ### Attacks
 
