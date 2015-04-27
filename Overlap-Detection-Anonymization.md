@@ -20,6 +20,7 @@ Rhoda deals with a class of difference attack that only requires that the attack
 -  [Which Buckets to Compare](#which-buckets-to-compare)
 -  [Computing Approximate Overlap using Bucket Digests](#computing-approximate-overlap-using-bucket-digests)
 -  [Identifying Attack Clusters](#identifying-attack-clusters)
+-  [Identifying Suspicious Behavior](#identifying-suspicious-behavior)
 
 
 [Summary of Tunable Parameters](#summary-of-tunable-parameters)
