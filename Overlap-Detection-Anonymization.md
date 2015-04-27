@@ -388,7 +388,7 @@ The basic mechanism is a variant on the bloom filter.  The principle is simple: 
 
 I want to keep the filters relatively small.  Of course, if every user (in a large bucket) is placed into a small filter, then the large majority of bits will be set to 1, and the filter won't work well.  Therefore, what we do is sample from the users in a deterministic way, and build our filters from the sampled users.  We can sample by taking only the users whose last X bits of the User ID are zero (here assuming that the User IDs are random uniformly distributed....otherwise we hash them first).  The larger the bucket, the bigger X is used, resulting in a smaller proportion of sampled users.
 
-In fact, we generate three filters per bucket, each filter 1024 bits wide, and each using a different sampling rate.  We use the following numbers:
+In fact, we generate up to three filters per bucket, each filter 1024 bits wide, and each using a different sampling rate.  We use the following numbers:
 
 | Bucket Size | Sampling Rates |
 | --- | --- |
@@ -464,7 +464,9 @@ setLevelsBasedOnBucketSize(bucket *bp)
 }
 ```
 
-The reference code for building a single filter (one of the three) is as follows:
+To make a single filter (one of the three), we mask the user ID with 10 bits (0x3ff), and set the bit in the mask corresponding to the resulting value.  (We must hash the user ID in advance if it is not uniformly distributed.)
+
+The reference code for building a single filter is as follows:
 
 ```
 makeOneFilter(bucket *bp, int i)
