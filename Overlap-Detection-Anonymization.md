@@ -96,7 +96,7 @@ Some examples:
 * If one bucket has 100 users, and the other bucket has 200 users, and all 100 users of the smaller bucket appear in the bigger bucket, then they are considered to have 100% overlap.
 * If one bucket has 100 users, and the other bucket has 200 users, and there are 25 users in common between both buckets, then they are considered to have 25% overlap.
 
-In our system, we have both *estimated overlap* and *true overlap*.  Estimated overlap uses a highly efficient mechanism that roughly measures overlap based on a *digest* of the bucket (see [zzzz](*zzzz)).  True overlap is an exact measure based on a comparison of the user lists.  Normally when we refer to simply "overlap" in this document, we mean estimated overlap.  
+In our system, we have both *estimated overlap* and *true overlap*.  Estimated overlap uses a highly efficient mechanism that roughly measures overlap based on a *digest* of the bucket (see [Summary of Tunable Parameters](#summary-of-tunable-parameters)).  True overlap is an exact measure based on a comparison of the user lists.  Normally when we refer to simply "overlap" in this document, we mean estimated overlap.  
 
 An attacker can roughly control the number of users in any given block.  He can do this by, for instance, manipulating the number of bits in a mask that must match a give value.  For example, a block where the last 6 bits are zero produces twice as many users as a block where the last 7 bits are zero.  Or, an attacker can create a block by combining N smaller blocks and treating them as a unit.  Of course, an attacker can control exactly which blocks go into each bucket.
 
@@ -325,6 +325,58 @@ This detection work is not yet done.  The intent is to look for the following ki
 
 I'll report on this after the experiments are done.
 
+## Summary of Tunable Parameters
+
+SIZE_CLOSE_THRESH:  30, or half of smaller bucket, whichever is smaller
+
+* Two cluster sides that have less overlap than this are considered to be an attack cluster.  The non-overlapping users are high-touch processed.
+
+HT_ATTACK_SUPPRESS_THRESH: 5 (noisy threshold)
+
+* Threshold for the number of times a user is touched (found to be a non-overlapping user in an attack cluster).  Above this threshold, the user is considered to be a victim, and bucket counts are adjusted to account for the victim.
+
+HT_NOISE_SD: 1
+
+* Standard deviation for the HT_ATTACK_SUPPRESS_THRESH noisy threshold
+
+HT_INIT_DECREMENT_TOUCHES_THRESH: 1000
+
+* Initial setting of `drecrementThreshold`, which is used to decrement the `touch` counter.  `drecrementThreshold` doubles with each touch.
+
+HT_DECREMENT_TOUCHES_MAX: 1000000
+
+* Maximum setting of `drecrementThreshold`.
+
+NEAR_MATCH_THRESHOLD: 85%
+
+* Overlap threshold for identifying barbells and hammers (used for single-barbell, hammer-cluster, barbell-cluster, nunchuk-cluster, and nunchuk-hammer-cluster).
+
+WEAK_MATCH_THRESHOLD: 15%
+
+* Overlap threshold for identifying general clusters.
+
+MAX_CLUSTER_SIZE: 10
+
+* Maximum number of buckets in a cluster data structure above which we don't search for an attack cluster (because the number of combinations is too high).  Instead, we keep some statistics, look for suspicious behavior, and report.
+
+MAX_ATTACK_CLUSTER: 8 
+
+* Maximum number of buckets in a potential attack cluster that we'll check for close bucket sizes.  (Note, with MAX_ATTACK_CLUSTER of 8, we'll look for clusters of 2x6, 3x5, and 4x4 only.)
+
+CLUSTER_CLOSE_SIZE: 5
+
+* The size difference between the sum of bucket sizes on the left and right of a general cluster within which we consider the cluster to be a potential attack cluster.  Note that this is less than SIZE_CLOSE_THRESH.  The reason is to minimize false positives, whereby the size difference indicates a possible attack cluster, but in reality (after the expensive operation of re-querying), there is no attack cluster.
+
 ## Bucket Digest Details
 
-TBD
+The *bucket digest* that lets us efficiently (in time and space) determine the amount of overlap (shared users) between two buckets.  The data record takes a little less than 1kB per bucket.  The interface is:
+
+```digest = makeDigest(bucket)```
+
+```overlap = computeOverlap(digest1, digest2)```
+
+```makeDigest()``` doesn't require any sorting, so runs O(N), where N is the number of users in the bucket.  ```computeOverlap()``` costs around a dozen bitwise compare operations.  
+
+```computeOverlap()``` can compare buckets of different size.  In this case, the reported ```overlap``` is the percentage of users in the smaller bucket that are also in the larger bucket.  ```computeOverlap()``` only works for sure if the larger bucket is no more than 16X larger than the smaller bucket, and never works if the larger bucket is more than 64X larger than the smaller.
+
+```computeOverlap()``` is quite accurate for bucket that have nearly full overlap, or nearly zero overlap.  ```computerOverlap()``` is less accurate for buckets with partial overlap.  A pair of buckets with, say, 80% overlap might be computed as having between 50% and 100% overlap.  The average of 15 or so such compares, however, converges pretty well at around 80%.  Note that, in fact, I have implemented two versions of ```computeOverlap()``` (and two variants of one of the versions), though both versions use the same digest (i.e. there is only one version of ```makeDigest()```).
