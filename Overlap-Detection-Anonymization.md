@@ -296,7 +296,7 @@ Overall, the algorithm for identifying attack clusters goes as follows (referenc
 1.  If the overlap is >= NEAR_MATCH_THRESHOLD (85%):
   1.  If bucket sizes (number of users) are within SIZE_CLOSE_THRESH (30) (thus indicating a possible single-barbell attack cluster):
     1. Re-query, and check the [attack cluster criteria]#criteria-for-identifying-attack-clusters).
-  1.  Else if the difference in bucket sizes is greater than SIZE_CLOSE_THRESH (thus indicating part of a possible hammer-cluster:
+  1.  Else if the difference in bucket sizes is greater than SIZE_CLOSE_THRESH (thus indicating part of a possible hammer-cluster):
     1.  Add the new bucket to a hammer-cluster data structure associated with the "head" bucket (the larger bucket).
     1.  If two or more "handle" (smaller) buckets in the data structure, check all combinations of handle buckets to see if the sum of the sizes of the handle buckets is with SIZE_CLOSE_THRESH (30) of the head bucket.
     1. For each such combination, re-query, and check the [attack cluster criteria]#criteria-for-identifying-attack-clusters).
