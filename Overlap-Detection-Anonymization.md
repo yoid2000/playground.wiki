@@ -18,7 +18,7 @@ Rhoda deals with a class of difference attack that only requires that the attack
 -  [Validating Non-overlap Users as Victims](#validating-non-overlap-users-as-victims)
 -  [Adjusting for Victims](#adjusting-for-victims)
 -  [Which Buckets to Compare](#which-buckets-to-compare)
--  [Computing Approximate Overlap using Bucket Digests](#computing-approximate-overlap-Using-bucket-digests)
+-  [Computing Approximate Overlap using Bucket Digests](#computing-approximate-overlap-using-bucket-digests)
 -  [Identifying Attack Clusters](#identifying-attack-clusters)
 
 
