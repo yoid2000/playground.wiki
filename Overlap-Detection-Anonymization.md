@@ -312,7 +312,17 @@ Overall, the algorithm for identifying attack clusters goes as follows (referenc
     1. If an attack cluster was found, remove the involved buckets from the cluster data structure.  (Note that if these buckets are involved in still more attack clusters, they will probably be added back in later.)
 
 
+## Identifying Suspicious Behavior
 
+The above mechanisms are designed to *detect* and *prevent* attacks.  However, an attacker may be able to bypass the mechanisms by building larger clusters than we can efficiently detect.  Therefore, we would like to be able to detect this kind of behavior.
+
+This detection work is not yet done.  The intent is to look for the following kinds of behavior:
+
+1.  Lots of barbells, but with few of them being actual attack barbells (could be a barbell-cluster).
+1.  Lots of nunchuks (could be a barbell-nunchuk cluster).
+1.  An unusual number of similar-sized clusters, with low overlap (could be a large perfect cluster, or nearly perfect cluster).
+
+I'll report on this after the experiments are done.
 
 ## Bucket Digest Details
 
