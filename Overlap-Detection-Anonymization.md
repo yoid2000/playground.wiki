@@ -26,6 +26,7 @@ Rhoda deals with a class of difference attack that only requires that the attack
 [Summary of Tunable Parameters](#summary-of-tunable-parameters)
 
 [Bucket Digest Details](#bucket-digest-details)
+- [Basic Digest](#basic-digest)
 
 ### Attacks
 
@@ -380,3 +381,222 @@ The *bucket digest* that lets us efficiently (in time and space) determine the a
 ```computeOverlap()``` can compare buckets of different size.  In this case, the reported ```overlap``` is the percentage of users in the smaller bucket that are also in the larger bucket.  ```computeOverlap()``` only works for sure if the larger bucket is no more than 16X larger than the smaller bucket, and never works if the larger bucket is more than 64X larger than the smaller.
 
 ```computeOverlap()``` is quite accurate for bucket that have nearly full overlap, or nearly zero overlap.  ```computerOverlap()``` is less accurate for buckets with partial overlap.  A pair of buckets with, say, 80% overlap might be computed as having between 50% and 100% overlap.  The average of 15 or so such compares, however, converges pretty well at around 80%.  Note that, in fact, I have implemented two versions of ```computeOverlap()``` (and two variants of one of the versions), though both versions use the same digest (i.e. there is only one version of ```makeDigest()```).
+
+### Basic Digest 
+
+The basic mechanism is a variant on the bloom filter.  The principle is simple: we set certain bits in the filter according to the set of users in the corresponding bucket.  The more bits that match between two filters, the higher the overlap in the corresponding buckets.
+
+I want to keep the filters relatively small.  Of course, if every user (in a large bucket) is placed into a small filter, then the large majority of bits will be set to 1, and the filter won't work well.  Therefore, what we do is sample from the users in a deterministic way, and build our filters from the sampled users.  We can sample by taking only the users whose last X bits of the User ID are zero (here assuming that the User IDs are random uniformly distributed....otherwise we hash them first).  The larger the bucket, the bigger X is used, resulting in a smaller proportion of sampled users.
+
+In fact, we generate three filters per bucket, each filter 1024 bits wide, and each using a different sampling rate.  We use the following numbers:
+
+| Bucket Size | Sampling Rates |
+| --- | --- |
+| < 128 | 1 |
+| >= 128, < 512 | 1, 1/4 |
+| >= 512, < 2048 | 1, 1/4, 1/16 |
+| >= 2048, < 8192 | 1/4, 1/16, 1/64 |
+| >= 8192, < 32768 | 1/16, 1/64, 1/256 |
+| >= 32768, < 131072 | 1/64, 1/256, 1/1024 |
+| . . . | . . . |
+
+Two filters can only be compared if they have the same sampling rate (and therefore are sampling from the same subset of users).  What this means in practice is that if one bucket is more than 16X larger than another bucket, it may not be possible to compare them.  As an example, a bucket with 200 users can be compared with a bucket with 3000 users, because they share a sampling rate of 1/4.  The 200-user bucket, however, cannot be compared with a 9000-user bucket.  
+
+Reference code for selecting sampling rates is as follows (C language....sorry):  
+
+```
+/*
+ * level=0 means no filter
+ * level=1 means all bucket entries are put into filter
+ * level=2 means 1/4 the bucket entries are put into filter
+ * level=3 means 1/16 the bucket entries are put into the filter
+ * level=N means that 1/(2^^2(N-1)) bucket entries are put into the filter
+ */
+#define EMPTY_FILTER 0
+typedef struct one_filter_t {
+  uint8_t level;
+  uint64_t filter[FILTER_LEN];  // 1024 bits wide.
+} one_filter;
+
+typedef struct bucket_t {
+  one_filter filters[FILTERS_PER_BUCKET];
+  int bsize;	    // number of entries
+  uint64_t *list;   // pointer to first entry
+} bucket;
+
+#define F_ONE_MAX 0x80
+#define F_TWO_MAX (F_ONE_MAX<<2)
+#define F_THREE_MAX (F_TWO_MAX<<2)
+#define MAX_LEVEL 24  // absurdly large bucket (must be 24)
+
+setLevelsBasedOnBucketSize(bucket *bp)
+{
+  int min, max, level;
+
+  if (bp->bsize < F_ONE_MAX) {
+    // special case, only one level possible
+    bp->filters[0].level = 1;
+    bp->filters[1].level = 0;
+    bp->filters[2].level = 0;
+  } 
+  else if (bp->bsize < F_TWO_MAX) {
+    // special case, only one level possible
+    bp->filters[0].level = 1;
+    bp->filters[1].level = 2;
+    bp->filters[2].level = 0;
+  } 
+  else {
+    min = F_TWO_MAX;
+    max = F_THREE_MAX;
+    for (level = 1; level < MAX_LEVEL; level++) {
+      if ((bp->bsize >= min) && (bp->bsize < max)) {
+        bp->filters[0].level = level;
+        bp->filters[1].level = level+1;
+        bp->filters[2].level = level+2;
+        break;
+      }
+      min <<= 2;
+      max <<= 2;
+    }
+  }
+  // MAX_LEVEL is so high, we'll never get here without
+  // setting the levels
+}
+```
+
+The reference code for building a single filter (one of the three) is as follows:
+
+```
+makeOneFilter(bucket *bp, int i)
+{
+  uint64_t mask_presets[MAX_LEVEL] = {
+    0,
+    0,
+    0xc000000000000000,
+    0xf000000000000000,
+    0xfc00000000000000,
+    0xff00000000000000,
+    0xffc0000000000000,
+    0xfff0000000000000,
+    0xfffc000000000000,
+    0xffff000000000000,
+    0xffffc00000000000,
+    0xfffff00000000000,
+    0xfffffc0000000000,
+    0xffffff0000000000,
+    0xffffffc000000000,
+    0xfffffff000000000,
+    0xfffffffc00000000,
+    0xffffffff00000000,
+    0xffffffffc0000000,
+    0xfffffffff0000000,
+    0xfffffffffc000000,
+    0xffffffffff000000,
+    0xffffffffffc00000,
+    0xffffffffff000000};
+  uint64_t mask;
+  int j, k;
+  uint64_t *lp;
+
+  mask = mask_presets[bp->filters[i].level];
+  k = 0;
+  lp = bp->list;
+  for (j = 0; j < bp->bsize; j++) {
+    if ((*lp & mask) == 0) {
+      setFilterBit(&(bp->filters[i]), (*lp & 0x3ff));
+    }
+    lp++;
+  }
+}
+```
+
+Given that two filters may have multiple matching sampling rates, we have the question of which matching rate to use.  In particular, we want to avoid filters with too few bits set, and filters with too many bits set.  After some experimentation, I settled on favoring a sampling rate where the bucket size of the larger bucket is between 300 and 800 (after sampling), and the smaller bucket is at least 100 (after sampling).  Note that, although I settled on this, in fact the system is pretty robust to these numbers, as long as the basic principle is followed.  Here is the reference code:
+
+```
+typedef struct compare_t {
+  int common;		// bits common between both filters
+  int first;		// total bits the first filter has
+  int second;		// total bits the second filter has
+  int numFirst;		// number of entries in first bucket
+  int numSecond;	// number of entries in second bucket
+  int level;		// the level used for the comparison
+			// 0 means no comparison made
+  int index1;
+  int index2;
+} compare;
+
+/* 
+ * Returns 1 if a pair of filters with matching level were
+ * found.  Else returns 0.
+ */
+compareFullFilters(bucket *bp1, bucket *bp2, compare *c)
+{
+  int i, j;
+  int save_i=0, save_j=0, firstTime=1;
+  int high, low, temp;
+
+  c->level = 0;    // indicates that no comparison was made
+  c->numFirst = bp1->bsize;
+  c->numSecond = bp2->bsize;
+  for (i = 0; i < FILTERS_PER_BUCKET; i++) {
+    for (j = 0; j < FILTERS_PER_BUCKET; j++) {
+      if (bp1->filters[i].level == bp2->filters[j].level) {
+        if (bp1->filters[i].level == 0) {goto done;}
+        // Ideally, the largest user count is between 300 and 800,
+        // and the smallest is least 100.
+        // This avoids excessive set bits due to simply large numbers
+        // (should consider avoiding this by having a 4th filter????)
+        high = bp1->bsize >> ((bp1->filters[i].level * 2) - 2);
+        low = bp2->bsize >> ((bp2->filters[j].level * 2) - 2);
+        if (low > high) {
+          temp = low;
+          low = high;
+          high = temp;
+        }
+        if (firstTime == 1) {
+          firstTime = 0;
+          save_i = i;
+          save_j = j;
+          if ((high >= 300) && (high <= 800) && (low >= 100)) {goto done;}
+        }
+        else if ((high >= 300) && (high <= 800) && (low >= 100)) {
+          save_i = i;
+          save_j = j;
+          goto done;
+        }
+      }
+    }
+  }
+done:
+  if (firstTime == 0) {
+    c->level = bp1->filters[save_i].level;
+    c->index1 = save_i;
+    c->index2 = save_j;
+    compareFilterPair(&(bp1->filters[save_i]), &(bp2->filters[save_j]), c);
+  }
+}
+```
+
+Finally, the reference code for comparing two filters, once they are selected, is:
+
+```
+/* 
+ * Finds 1) the number of bit positions in common between the
+ * two filters, and the unique bits of the first and second
+ * filters.  Happily (erroneously) compares two filters of different
+ * levels.  Up to calling routing to ensure this doesn't
+ * happen.  Never fails.
+ */
+compareFilterPair(one_filter *of1, one_filter *of2, compare *c)
+{
+  unsigned int i;
+  uint64_t anded;
+
+  c->common = 0;  c->first = 0; c->second = 0;
+  for (i = 0; i < FILTER_LEN; i++) {
+    c->first += __builtin_popcountll(of1->filter[i]);
+    c->second += __builtin_popcountll(of2->filter[i]);
+    c->common += __builtin_popcountll(of1->filter[i] & of2->filter[i]);
+  }
+}
+```
