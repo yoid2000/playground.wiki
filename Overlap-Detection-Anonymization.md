@@ -321,6 +321,7 @@ This detection work is not yet done.  The intent is to look for the following ki
 1.  Lots of barbells, but with few of them being actual attack barbells (could be a barbell-cluster).
 1.  Lots of nunchuks (could be a barbell-nunchuk cluster).
 1.  An unusual number of similar-sized clusters, with low overlap (could be a large perfect cluster, or nearly perfect cluster).
+1.  An unusual number of small buckets (size between 20 and 50) in combination with buckets of between size 500 and 1000.  This could be a hammer-cluster attack, but where the ratio between small and large bucket is enough to bypass the digest comparison function.
 
 I'll report on this after the experiments are done.
 
