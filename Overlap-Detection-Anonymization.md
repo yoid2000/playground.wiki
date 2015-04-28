@@ -606,7 +606,9 @@ compareFilterPair(one_filter *of1, one_filter *of2, compare *c)
 
 ### Filter Accuracy
 
-I ran an experiment where I created 10M pairs of buckets, where the smaller bucket ranged in size from 1 user to 10K users, and the larger bucket was between 1X and 16X times larger than the smaller bucket.  For each pair, we varied the overlap between the two buckets between 0% and 100%.  All random numbers are uniform distributed.  
+Given these three items, the number of bits in each buckets' filter, and the number of common '1' bits between them, the question is, "can this information be used as an indication of overlap?"
+
+To measure this, I ran an experiment where I created 10M pairs of buckets, where the smaller bucket ranged in size from 1 user to 10K users, and the larger bucket was between 1X and 16X times larger than the smaller bucket.  For each pair, we varied the overlap between the two buckets between 0% and 100%.  All random numbers are uniform distributed.  
 
 For each pair, we measured a number of things:
 
@@ -615,7 +617,7 @@ For each pair, we measured a number of things:
 1.  The number of bits that are 1 in one filter, and 0 in the other filter.
 1.  The number of bits that are zero in both filters for each bit position.
 
-Following is a scatterplot of the total number of set bits in the filter for the smaller bucket (the smaller filter) on the X axis, and the total number of bits where the bit position is set in both filters on the y axis, and the color is based on the true amount of overlap (ground truth).  (The x-axis label of "Number One / Star Bits" means the number of bits that are one for the small bucket, and * for the large bucket.)
+Following is a scatterplot of the total number of set bits in the filter for the smaller bucket (the smaller filter) on the X axis, and the total number of common bits---where the bit position is set in both filters on the y axis.  The color represents the true amount of overlap (ground truth).  (The x-axis label of "Number One / Star Bits" means the number of bits that are one for the small bucket, and * for the large bucket.)
 
   ![](https://cloud.githubusercontent.com/assets/2162345/5900057/8a7900a2-a564-11e4-89e5-9c75c77ba6cc.jpg)
 
