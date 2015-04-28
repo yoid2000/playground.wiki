@@ -779,7 +779,7 @@ By way of example:  say we compare two filters, and measure small filter size = 
 
 The reason this interpolation can work can be seen from the following four graphs.  These graphs answer the question: "what is the expected common size given a certain overlap, a certain small filter size, and a certain large filter size?"  The overlaps (x axis) are set at 0%, 25%, 50%, 75%, and 100%.  The small filter size differs for each graph, and are set as 10, 50, 300, and 600 (labeled X=10, X=50, X=300, and X=600).  The large filter size varies as shown in each graph (labeled Y).  
 
-The data points were produced as follows (see computeOverlap2.c).  We determine the minimum common size as the given small filter size time the fraction of overlap (i.e. if given small filter size is 300, and the overlap is 50%, then there will be a minimum of 150 common bits).  We set this many bits in random (but identical) positions in both filters.  Then for the remaining number of bits in each filter, we set that many additional random bits.  For each given small filter size, large filter size, and overlap, we do this 100 times.  The error boxes correspond to one standard deviation, and the whiskers to max and min values.  
+The data points were produced as follows (see computeOverlap2.c).  We determine the minimum common size as the given small filter size time the fraction of overlap (i.e. if given small filter size is 300, and the overlap is 50%, then there will be a minimum of 150 common bits).  We set this many bits in random (but identical) positions in both filters.  Then for the remaining number of bits in each filter, we set that many additional random bits.  For each given small filter size, large filter size, and overlap, we do this 100 times.  The point on the line is the average of the 100 runs.  The error boxes correspond to one standard deviation, and the whiskers to max and min values.  
 
 ![](https://cloud.githubusercontent.com/assets/2162345/7365668/a918b996-ed92-11e4-8904-45d2aef1112e.jpg)
 
@@ -790,3 +790,14 @@ The data points were produced as follows (see computeOverlap2.c).  We determine 
 ![](https://cloud.githubusercontent.com/assets/2162345/7365699/fd8da946-ed92-11e4-94d0-fc2a1b08ac43.jpg)
 
 Just eyeballing these pictures, we can see that the interpolation between the data points will not deviate far from the overall curve of the lines, and that the interpolation will in any event stay within one standard deviation.
+
+To produce the arrays used for the computeOverlap() lookups, we populate each array with the average of 100 runs, for every value of small filter size and large filter size (for 0%, 25%, 50%, and 75% overlaps).  The resulting arrays are shown as scatterplots as follows:
+
+![](https://cloud.githubusercontent.com/assets/2162345/7366158/82f63e9c-ed96-11e4-922e-6f293a1ad6bb.jpg)
+
+![](https://cloud.githubusercontent.com/assets/2162345/7366160/89977b58-ed96-11e4-9501-5454b7d8bfb1.jpg)
+
+![](https://cloud.githubusercontent.com/assets/2162345/7366163/8e27704c-ed96-11e4-99a1-540d6d5ea5ab.jpg)
+
+![](https://cloud.githubusercontent.com/assets/2162345/7366166/93919670-ed96-11e4-9fbb-0c609a4e6413.jpg)
+
