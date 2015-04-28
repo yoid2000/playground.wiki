@@ -634,7 +634,7 @@ The following is a similar scatter plot for the same experiment, except now each
 
 The following is a scatter plot where each dot gives the standard deviation for the set of up-to-sixteen samples.  
 
-![](https://cloud.githubusercontent.com/assets/2162345/5900267/78a25808-a567-11e4-98bd-e5c360dbac1c.jpg)
+![Scatterplot Average of 16 Samples](https://cloud.githubusercontent.com/assets/2162345/5900267/78a25808-a567-11e4-98bd-e5c360dbac1c.jpg)
 
 Here again, we see that the complete-overlap and no-overlap edges of the plot are clean, but in the middle there can be substantial variation between measurements (upwards of 25%!).
 
