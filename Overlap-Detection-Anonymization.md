@@ -28,6 +28,7 @@ Rhoda deals with a class of difference attack that only requires that the attack
 [Bucket Digest Details](#bucket-digest-details)
 - [Basic Digest](#basic-digest)
 - [Filter Accuracty](#filter-accuracy)
+- [Implementing ComputeOverlap()](#implementing-computeoverlap())
 
 ### Attacks
 
@@ -648,7 +649,7 @@ Note that I tried hard to find out if any particular factors are causing this va
 
 Note also that I couldn't find any other basis on which to make the measurement (i.e. the number of bit positions that are 1 in one filter and 0 in the other).  I think there is substantial work still to be done on finding a good filter, but my hope is that this is good enough for practical purposes.
 
-### Completing computeOverlap()
+### Implementing computeOverlap()
 
 To complete the picture, we need to be able to go from two buckets with unknown overlap to an estimate of overlap.  To do this, we can use the values in the average-overlap scatter plot above as a lookup table to get from filter bits to overlap estimate.  
 
