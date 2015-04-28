@@ -30,6 +30,7 @@ Rhoda deals with a class of difference attack that only requires that the attack
 - [Filter Accuracty](#filter-accuracy)
 - [Implementing computeOverlap](#implementing-computeoverlap)
   - [computeOverlap First Method](#computeoverlap-first-method)
+  - [Variation on the First Method](#variation-on-the-first-method)
 
 ### Attacks
 
@@ -656,7 +657,7 @@ We have developed two methods for implementing computeOverlap.  We need to do mo
 
 #### computeOverlap First Method
 
-In this method, we basically take the scatterplot from above zzzz  
+In this method, we basically take the scatterplot from above (labeled "Average Overlap Estimate (16 Samples)"), and use it as a lookup table.
 
 One way to do this would be to simply build a 1024 X 1024 array, each cell in the array representing a possible value of small-bucket-bits and common bits, and then index that array after computing the two values.  A slightly more space-efficient approach is to recognize that most of the values in that array are either not possible, and build an array that is small-bucket-bits on one axis, and the difference between small-bucket-bits and common-bits on the other.  
 
@@ -680,7 +681,7 @@ In some testing of this array as a lookup table, I found that often the X,0 posi
 
 I'm not sure I need to do anything about this or not (other than understand in the defense mechanism that this can be the case).
 
-### An enhancement
+#### Variation on the First Method
 
 Working with the above design, I found that for buckets of similar size and relatively low overlap, the amount of overlap was being under-estimated, thus making it hard to detect attacks.  This particular case is interesting because attacks that have relatively low overlap on *all* buckets also tend to have a similar size.  
 
