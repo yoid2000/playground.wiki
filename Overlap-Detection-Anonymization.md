@@ -778,3 +778,5 @@ To save space, what I do instead if the following.  I have four 1024x1024 tables
 By way of example:  say we compare two filters, and measure small filter size = 420, large filter size = 680, and common size = 200.  Now suppose that from the tables we find that the expected common size at 25% overlap is 190, and the expected common size at 50% overlap is 240.  Interpolating 200 between 190 (25%) and 240 (50%), we obtain 30% as the estimated overlap.
 
 The reason this interpolation can work can be seen from the following four graphs.  These graphs plot the common size (Y axis, "Common Bits") against the zzzz
+
+The error boxes correspond to one standard deviation, and the whiskers to max and min values (from zzzz data points).  
