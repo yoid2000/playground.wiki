@@ -31,6 +31,7 @@ Rhoda deals with a class of difference attack that only requires that the attack
 - [Implementing computeOverlap](#implementing-computeoverlap)
   - [computeOverlap First Method](#computeoverlap-first-method)
   - [Variation on the First Method](#variation-on-the-first-method)
+  - [computeOverlap Second Method](#computeoverlap-second-method)
 
 ### Attacks
 
@@ -653,19 +654,21 @@ Note also that I couldn't find any other basis on which to make the measurement 
 
 ### Implementing computeOverlap
 
-We have developed two methods for implementing computeOverlap.  We need to do more measurements and tuning to decide which is best.  Both methods use a lookup into two-dimensional tables.  In the first method, the indices into the tables are: ```number of ones in the smaller filter``` and ```number of common ones```.  In the second method, the indices are: ```the number of ones in the smaller filter``` and ```the number of ones in the larger filter```.  The value returned from the tables is the estimated overlap.  These two methods are described in the following two sections.
+We have developed two methods for implementing computeOverlap.  We need to do more measurements and tuning to decide which is best.  Both methods use a lookup into two-dimensional tables.  In the first method, the indices into the tables are: ```number of ones in the smaller filter``` and ```number of common ones```.  In what follows, the term "filter size" refers to the number of ones in the filter, and the term "common size" refers to the number of common ones.
+
+In the variation of the first method, we also take into account the sizes of the two buckets being compared.  In the second method, the indices are for all practical purposes all three values: the small filter size, the large filter size, and the common size..  The value returned from the tables is the estimated overlap.  These two methods are described in the following two sections.
 
 #### computeOverlap First Method
 
 In this method, we basically take the scatterplot from above (labeled "Average Overlap Estimate (16 Samples)"), and use it as a lookup table.
 
-One way to do this would be to simply build a 1024 X 1024 array, each cell in the array representing a possible value of small-bucket-bits and common bits, and then index that array after computing the two values.  A slightly more space-efficient approach is to recognize that most of the values in that array are either not possible, and build an array that is small-bucket-bits on one axis, and the difference between small-bucket-bits and common-bits on the other.  
+One way to do this would be to simply build a 1024 X 1024 array, each cell in the array representing a possible value of small filter size and common size, and then index that array after computing the two values.  A slightly more space-efficient approach is to recognize that most of the locations in that array are not reachable, and build an array that is small filter size on one axis, and the difference between small filter size and common size on the other.  
 
-The following graph shows that array, assuming the range 0-800 for the small-bucket-bits, and the range 0-256 for the difference between small-bucket-bits and common-bits, where each bit position is the average of up-to-16 samples.
+The following graph shows that array, assuming the range 0-800 for the small filter size, and the range 0-256 for the difference between small filter size and common size, where each bit position is the average of up-to-16 samples.
 
 ![](https://cloud.githubusercontent.com/assets/2162345/5901981/eddc124e-a576-11e4-8cf4-3cf6e3271f1e.jpg)
 
-The array isn't completely filled in because many of the bit positions are rarely if ever reached.  We can artificially fill them in.  To do this, everything to the left is given the value of '0' (for no overlap).  Everything else can be filled in with the nearest value to its left.  The following graph shows how the empty cells would be filled in using this procedure:
+The array isn't completely filled in because many of the array positions are rarely if ever reached.  We can artificially fill them in.  To do this, everything to the left is given the value of '0' (for no overlap).  Everything else can be filled in with the nearest value to its left.  The following graph shows how the empty cells would be filled in using this procedure:
 
 ![](https://cloud.githubusercontent.com/assets/2162345/5903126/2f5f824c-a580-11e4-90c2-72e7426a1711.jpg)
 
@@ -675,11 +678,9 @@ The final array (combining initially filled cells and artificially filled cells)
 
 This 800 X 256 2-dimensional array can be used as the lookup table for estimating overlap.
 
-In some testing of this array as a lookup table, I found that often the X,0 position in the array is not 63 (perfect match) as I had expected.  Indeed, sometimes the table tells me that a pair of perfect matches are, say, 91% or 92% matching.  The reason for this is that I populated the table with many bucket pairs that differ by 16X in size.  So, for instance, we can have cases where the small bucket filter has say 25 bits set, and large bucket filter has 400 bits set.  If these two buckets have 90% overlap, then 22 or 23 of the matching bits will be due to the overlap, but the remaining 2 or 3 bits might match by chance (since there is a 1/3 chance that a given bit will be set in the larger filter).  I think this may be pulling the average down.  The following scatter plot has the number of 1 bits in the smaller bucket filter (numFirst), against the number of 1 bits in the larger bucket filter (numSecond).  The color shows the size ratio between the two buckets.  You can see that pairs with a large size ratio contribute to cases where we have a small number of filter bits against a large number of filter bits.
+In some testing of this array as a lookup table, I found that often the X,0 position in the array is not 63 (perfect match) as I had expected.  Indeed, sometimes the table tells me that a pair of perfect matches are, say, 91% or 92% matching.  The reason for this is that I populated the table with many bucket pairs that differ by 16X in size.  So, for instance, we can have cases where the small filter size is 25, and large filter size is 400.  If these two buckets have 90% overlap, then 22 or 23 of the matching bits will be due to the overlap, but the remaining 2 or 3 bits might match by chance (since there is a 1/3 chance that a given bit will be set in the larger filter).  I think this may be pulling the average down.  The following scatterplot plots small filter size (numFirst), against large filter size (numSecond).  The color shows the size ratio between the two buckets.  You can see that pairs with a large size ratio contribute to cases where we have a small number of filter bits against a large number of filter bits.
 
 ![](https://cloud.githubusercontent.com/assets/2162345/5940883/e469c4ac-a70d-11e4-9674-e7f1d2d2efa3.jpg) 
-
-I'm not sure I need to do anything about this or not (other than understand in the defense mechanism that this can be the case).
 
 #### Variation on the First Method
 
@@ -765,3 +766,7 @@ done:
   }
 }
 ```
+
+#### computeOverlap Second Method
+
+The second method can be thought of as a generalization of the variation of the first method.  By this I mean the following.  In the first method variation, we start to take into account the size of the two buckets:  as long as the two buckets are relatively small (less than 2000) and similar in size, then I use a separate lookup table.  Since the number of bits set in the two filters corresponds roughly to the size of the bucket (at least after sampling), we could take into account the sizes of the two buckets by using both zzzz
