@@ -27,6 +27,7 @@ Rhoda deals with a class of difference attack that only requires that the attack
 
 [Bucket Digest Details](#bucket-digest-details)
 - [Basic Digest](#basic-digest)
+- [Filter Accuracty](#filter-accuracy)
 
 ### Attacks
 
