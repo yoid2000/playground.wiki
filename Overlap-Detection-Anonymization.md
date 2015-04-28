@@ -652,11 +652,11 @@ Note also that I couldn't find any other basis on which to make the measurement 
 
 ### Implementing computeOverlap
 
-We have developed two methods for implementing computeOverlap.  We need to do more measurements and tuning to decide which is best.  Both methods use a lookup into two-dimensional tables.  In the first method, the indices into the tables are: ```number of ones in the smaller filter``` and ```number of common ones```.  In the second method, the indices are: ```the number of ones in the smaller filter``` and ```the number of ones in the larger filter```.  These two methods are described in the following two sections.
+We have developed two methods for implementing computeOverlap.  We need to do more measurements and tuning to decide which is best.  Both methods use a lookup into two-dimensional tables.  In the first method, the indices into the tables are: ```number of ones in the smaller filter``` and ```number of common ones```.  In the second method, the indices are: ```the number of ones in the smaller filter``` and ```the number of ones in the larger filter```.  The value returned from the tables is the estimated overlap.  These two methods are described in the following two sections.
 
 #### computeOverlap First Method
 
-To complete the picture, we need to be able to go from two buckets with unknown overlap to an estimate of overlap.  To do this, we can use the values in the average-overlap scatter plot above as a lookup table to get from filter bits to overlap estimate.  
+In this method, we basically take the scatterplot from above zzzz  
 
 One way to do this would be to simply build a 1024 X 1024 array, each cell in the array representing a possible value of small-bucket-bits and common bits, and then index that array after computing the two values.  A slightly more space-efficient approach is to recognize that most of the values in that array are either not possible, and build an array that is small-bucket-bits on one axis, and the difference between small-bucket-bits and common-bits on the other.  
 
