@@ -777,6 +777,7 @@ To save space, what I do instead if the following.  I have four 1024x1024 tables
 
 By way of example:  say we compare two filters, and measure small filter size = 420, large filter size = 680, and common size = 200.  Now suppose that from the tables we find that the expected common size at 25% overlap is 190, and the expected common size at 50% overlap is 240.  Interpolating 200 between 190 (25%) and 240 (50%), we obtain 30% as the estimated overlap.
 
-The reason this interpolation can work can be seen from the following four graphs.  These graphs plot the common size (Y axis, "Common Bits") against the zzzz
+The reason this interpolation can work can be seen from the following four graphs.  These graphs answer the question: "what is the expected common size given a certain overlap, a certain small filter size, and a certain large filter size?"  The overlaps (x axis) are set at 0%, 25%, 50%, 75%, and 100%.  The small filter size differs for each graph, and are set as 10, 50, 300, and 600 (labeled X=10, X=50, X=300, and X=600).  The large filter size varies as shown in each graph (labeled Y).  
 
-The error boxes correspond to one standard deviation, and the whiskers to max and min values (from zzzz data points).  
+The data points were produced as follows (see computeOverlap2.c).  We determine the minimum common size as the given small filter size time the fraction of overlap (i.e. if given small filter size is 300, and the overlap is 50%, then there will be a minimum of 150 common bits).  We set this many bits in random (but identical) positions in both filters.  Then for the remaining number of bits in each filter, we set that many additional random bits.  For each given small filter size, large filter size, and overlap, we do this 100 times.  The error boxes correspond to one standard deviation, and the whiskers to max and min values.  
+
