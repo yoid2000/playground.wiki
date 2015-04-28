@@ -658,6 +658,8 @@ We have developed two methods for implementing computeOverlap.  We need to do mo
 
 In the variation of the first method, we also take into account the sizes of the two buckets being compared.  In the second method, the indices are for all practical purposes all three values: the small filter size, the large filter size, and the common size..  The value returned from the tables is the estimated overlap.  These two methods are described in the following two sections.
 
+I suspect that there is still room for lots of improvement in computeOverlap, but currently the methods I've developed are working pretty well in actual attacks and defenses, so I'm leaving it as is for now.  
+
 #### computeOverlap First Method
 
 In this method, we basically take the scatterplot from above (labeled "Average Overlap Estimate (16 Samples)"), and use it as a lookup table.
@@ -769,4 +771,10 @@ done:
 
 #### computeOverlap Second Method
 
-The second method can be thought of as a generalization of the variation of the first method.  By this I mean the following.  In the first method variation, we start to take into account the size of the two buckets:  as long as the two buckets are relatively small (less than 2000) and similar in size, then I use a separate lookup table.  Since the number of bits set in the two filters corresponds roughly to the size of the bucket (at least after sampling), we could take into account the sizes of the two buckets by using both zzzz
+The second method can be thought of as a generalization of the variation of the first method.  By this I mean the following.  In the first method variation, we start to take into account the size of the two buckets:  as long as the two buckets are relatively small (less than 2000) and similar in size, then I use a separate lookup table.  Since the number of bits set in the two filters corresponds roughly to the size of the bucket (at least after sampling), we could take into account the sizes of the two buckets by using both small and large filter size in the indices.  A brute-force way to do this would be to have a 1024x1024x1024 array, indexed by small filter size, large filter size, and common size, and returning estimated overlap, but this would be a pretty large table (1GByte).  
+
+To save space, what I do instead if the following.  I have four 1024x1024 tables, each indexed by small filter size and large filter size.  The first table returns the expected common size if there is no overlap between the two buckets.  The second table returns the expected common size if there is 25% overlap between the two buckets.  The third and fourth for 50% and 75% respectively.  A fifth table for 100% overlap is not needed, because the common size for 100% overlap is exactly the small filter size.  In the lookup itself, we find two common sizes from the tables such that the common size is between the two table common sizes.  We then interpolate between the two table common sizes to compute the estimated overlap.
+
+By way of example:  say we compare two filters, and measure small filter size = 420, large filter size = 680, and common size = 200.  Now suppose that from the tables we find that the expected common size at 25% overlap is 190, and the expected common size at 50% overlap is 240.  Interpolating 200 between 190 (25%) and 240 (50%), we obtain 30% as the estimated overlap.
+
+The reason this interpolation can work can be seen from the following four graphs.  These graphs plot the common size (Y axis, "Common Bits") against the zzzz
