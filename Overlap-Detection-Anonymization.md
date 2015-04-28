@@ -781,3 +781,12 @@ The reason this interpolation can work can be seen from the following four graph
 
 The data points were produced as follows (see computeOverlap2.c).  We determine the minimum common size as the given small filter size time the fraction of overlap (i.e. if given small filter size is 300, and the overlap is 50%, then there will be a minimum of 150 common bits).  We set this many bits in random (but identical) positions in both filters.  Then for the remaining number of bits in each filter, we set that many additional random bits.  For each given small filter size, large filter size, and overlap, we do this 100 times.  The error boxes correspond to one standard deviation, and the whiskers to max and min values.  
 
+![](https://cloud.githubusercontent.com/assets/2162345/7365668/a918b996-ed92-11e4-8904-45d2aef1112e.jpg)
+
+![](https://cloud.githubusercontent.com/assets/2162345/7365688/d20eda38-ed92-11e4-999d-8d92261c7ce0.jpg)
+
+![](https://cloud.githubusercontent.com/assets/2162345/7365692/e643b014-ed92-11e4-8e25-59f74577f6c5.jpg)
+
+![](https://cloud.githubusercontent.com/assets/2162345/7365699/fd8da946-ed92-11e4-94d0-fc2a1b08ac43.jpg)
+
+Just eyeballing these pictures, we can see that the interpolation between the data points will not deviate far from the overall curve of the lines, and that the interpolation will in any event stay within one standard deviation.
