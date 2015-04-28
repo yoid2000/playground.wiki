@@ -652,7 +652,7 @@ Note also that I couldn't find any other basis on which to make the measurement 
 
 ### Implementing computeOverlap
 
-We have developed two methods for implementing computeOverlap.  We need to do more measurements and tuning to decide which is best.  Both methods use a lookup into two-dimensional tables.  In the first method, the indices into the table are: ```number of ones in the smaller filter``` and ```number of common ones```.  In the second method, the indices are: ```the number of ones in the smaller filter``` and ```the number of ones in the larger filter```.  These two methods are described in the following two sections.
+We have developed two methods for implementing computeOverlap.  We need to do more measurements and tuning to decide which is best.  Both methods use a lookup into two-dimensional tables.  In the first method, the indices into the tables are: ```number of ones in the smaller filter``` and ```number of common ones```.  In the second method, the indices are: ```the number of ones in the smaller filter``` and ```the number of ones in the larger filter```.  These two methods are described in the following two sections.
 
 #### computeOverlap First Method
 
